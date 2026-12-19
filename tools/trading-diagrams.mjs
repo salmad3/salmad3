@@ -1,3 +1,4 @@
+import { compose, topicPlan } from './trading-topics.mjs'
 // One small diagram per essay. Every illustration has a complete resting state.
 // All coordinates are local to a 64 × 30 box. Titles never enter the motion group.
 const designs = new Map([
@@ -9,9 +10,9 @@ const designs = new Map([
   ['inference-optimization-in-ai-trading', 'tokens'],
 ])
 const cycle = 8.4
-export function diagram(svg, { accent, axis, muted, faint, border, bg }, slug, w, h) {
-  const kind = designs.get(slug) ?? 'writing'
-  const phase = Math.max(0, [...designs.values()].indexOf(kind)) * 1.4
+export function diagram(svg, { accent, axis, muted, faint, border, bg }, article, w, h, index) {
+  const kind = designs.get(article.url.split('/').at(-1))
+  const phase = [0, 1.4, 2.8, 4.2, 5.6, 7, 0.7, 3.5, 6.3, 2.1][index] ?? 0
   const path = (d, color = muted, weight = 1.2, attr = '') =>
     '<path d="' +
     d +
@@ -139,8 +140,17 @@ export function diagram(svg, { accent, axis, muted, faint, border, bg }, slug, w
       break
     }
     default: {
-      art =
-        path('M6 6 H51 M6 15 H60 M6 24 H39') + path('M6 6 H20', accent, 1.65) + flash('M6 15 H60')
+      art = compose(topicPlan(article), {
+        path,
+        dot,
+        point,
+        travel,
+        flash,
+        axis,
+        muted,
+        faint,
+        accent,
+      })
     }
   }
   const style =

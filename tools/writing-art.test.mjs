@@ -11,7 +11,7 @@ test('each visible article has one direct link and a full accessible title befor
   const out = Array.from(
     top.matchAll(/<a href="(https:\/\/alpaca\.markets\/learn\/[^"]+)"[^>]*>(.*?)<\/a>/gs),
   )
-  const recent = articles.slice(0, 6)
+  const recent = articles.slice(0, 10)
   assert.deepEqual(
     out.map((m) => m[1]),
     recent.map((a) => a.url),
@@ -71,13 +71,13 @@ test('publication dates and counts never change the artwork or disclosure labels
   for (const [key, svg] of shorter.art) assert.deepEqual(svg, full.art.get(key))
 })
 
-test('all five layouts show only the latest six articles across year boundaries', () => {
-  const articles = Array.from({ length: 7 }, (_, i) => ({
+test('all five layouts show only the latest ten articles across year boundaries', () => {
+  const articles = Array.from({ length: 12 }, (_, i) => ({
     title: 'A long title '.repeat(17).trim() + i,
     date: i === 0 ? '2027-01-01' : '2026-12-' + (30 - i),
     url: 'https://alpaca.markets/learn/next-' + i,
   }))
-  for (const n of [1, 2, 3, 7]) {
+  for (const n of [1, 2, 3, 7, 10, 11, 12]) {
     const links = []
     const view = writingIndex(
       { source: authorURL, articles: articles.slice(0, n) },
@@ -92,7 +92,7 @@ test('all five layouts show only the latest six articles across year boundaries'
     )
     assert.deepEqual(
       links,
-      articles.slice(0, Math.min(n, 6)).map((a) => a.url),
+      articles.slice(0, Math.min(n, 10)).map((a) => a.url),
     )
     assert.ok(view.startsWith('<details><summary'))
     assert.ok(view.includes(articles[0].title))
@@ -102,7 +102,7 @@ test('all five layouts show only the latest six articles across year boundaries'
 test('trading diagrams animate separately and each breakpoint includes a real still', () => {
   const { articles } = savedWriting()
   const doc = read('README.md')
-  for (const post of articles.slice(0, 6)) {
+  for (const post of articles.slice(0, 10)) {
     const id = post.url.split('/').at(-1)
     for (const w of sizes) {
       const stem = 'assets/writing-post-' + id + '-' + w

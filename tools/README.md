@@ -10,6 +10,12 @@ Each source updates independently. The builder keeps the last verified date if a
 
 The source package is configured for salmad3/salmad3. Its calendar and CSV links refer to that public repository. Opening or rebuilding a local copy will never publish changes.
 
+## Notes on trading systems
+
+The builder takes the ten newest public posts from the [Alpaca author feed](https://alpaca.markets/api/learn/posts?author=danny&page=1&limit=10). The [author page](https://alpaca.markets/learn/author/danny) provides a fallback when its article list is complete. Incomplete responses leave the last verified list intact.
+
+The six original illustrations stay attached to their article URLs. For subsequent posts, the title and URL select two parts of a diagram in [trading-topics.mjs](trading-topics.mjs). A quote stream can feed a price signal, a risk check or a replay. The article URL also determines the spacing and timing. Unrecognized subjects get a variation on a text diagram. Each image has a matching still for readers who prefer reduced motion. The generator runs locally with no model or API key.
+
 ## Canada
 
 **Overnight rate** shows the latest Canadian Overnight Repo Rate Average (CORRA). The copper line passes through all 60 completed trading sessions, with the most recent observation marked at the right. Monotone interpolation between observations preserves their values and prevents extra highs or lows. The lines behind it are progressively smoother versions of the same series. They describe history and have no forecast component.

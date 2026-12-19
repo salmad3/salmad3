@@ -1,3 +1,4 @@
+import { writingLimit } from './writing.mjs'
 import { diagram } from './trading-diagrams.mjs'
 import { surface } from './draw.mjs'
 import { fit } from './docket-art.mjs'
@@ -31,7 +32,7 @@ const labels = new Map([
 ])
 const slug = ({ url }) => url.split('/').at(-1)
 
-function articleRow(w, article) {
+function articleRow(w, article, index) {
   const small = w < 460
   const h = small ? 44 : 45
   const s = surface(w, h, false, 2, true)
@@ -47,7 +48,7 @@ function articleRow(w, article) {
   const title = fit(s, text, space * 1.06, size, 'book')
   type(title, x, cy + 0.35 * size, size, 'book', ink, 'left', -0.18, space)
   arrow(s, w - 6, cy, muted)
-  return diagram(image(s), s.colors, slug(article), w, h)
+  return diagram(image(s), s.colors, article, w, h, index)
 }
 
 function indexLine(w) {
@@ -60,13 +61,13 @@ function indexLine(w) {
 }
 
 export function writingIndex({ articles }, picture, link) {
-  const rows = articles.slice(0, 6).map((article) =>
+  const rows = articles.slice(0, writingLimit).map((article, index) =>
     link(
       article.url,
       picture(
         'writing-post-' + slug(article),
         article.title,
-        (w) => articleRow(w, article),
+        (w) => articleRow(w, article, index),
         '92%',
         true,
       ),
