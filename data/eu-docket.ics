@@ -1,0 +1,130 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:eba-766e0af84064167f@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261231
+SUMMARY:EBA consultation closes — Consultation on draft RTS on operationa
+ l risk management framework
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-draft-rt
+ s-operational-risk-management-framework
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-dr
+ aft-rts-operational-risk-management-framework
+END:VEVENT
+BEGIN:VEVENT
+UID:eba-e43107d1eb1cf372@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270104
+SUMMARY:EBA consultation closes — Consultation on revised Implementing Te
+ chnical Standards on joint decisions on institution-specific prudential re
+ quirements
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-revised-
+ implementing-technical-standards-joint-decisions-institution-specific
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-re
+ vised-implementing-technical-standards-joint-decisions-institution-specifi
+ c
+END:VEVENT
+BEGIN:VEVENT
+UID:esma-4f0e9ffe2588b65b@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270115
+SUMMARY:ESMA consultation closes — Call for evidence on the CCP collatera
+ l tokenisation
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.esma.europa.eu/press-news/consultations/call-evidence-ccp-collate
+ ral-tokenisation
+URL:https://www.esma.europa.eu/press-news/consultations/call-evidence-ccp-c
+ ollateral-tokenisation
+END:VEVENT
+BEGIN:VEVENT
+UID:eba-65c60877ba8a535f@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270131
+SUMMARY:EBA consultation closes — Consultation on Guidelines for making a
+ nd designing data requests
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-guidelin
+ es-making-and-designing-data-requests
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-gu
+ idelines-making-and-designing-data-requests
+END:VEVENT
+BEGIN:VEVENT
+UID:eba-1be8efa50a15ae11@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270201
+SUMMARY:EBA consultation closes — Consultation on draft reporting technic
+ al package
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nThe
+  EBA requests feedback on Reporting 4.4 by 30 January 2027\, before the li
+ sted 1 February close.\nhttps://www.eba.europa.eu/publications-and-media/e
+ vents/consultation-draft-reporting-technical-package
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-dr
+ aft-reporting-technical-package
+END:VEVENT
+BEGIN:VEVENT
+UID:esma-2839de061e0ab1d3@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270212
+SUMMARY:ESMA consultation closes — Call for evidence for supporting the a
+ ssessment of the effectiveness of the Active Account Requirement
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.esma.europa.eu/press-news/consultations/call-evidence-supporting-
+ assessment-effectiveness-active-account
+URL:https://www.esma.europa.eu/press-news/consultations/call-evidence-suppo
+ rting-assessment-effectiveness-active-account
+END:VEVENT
+BEGIN:VEVENT
+UID:esma-a50785d4494c0fd0@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270212
+SUMMARY:ESMA consultation closes — Consultation on CSDR Guidelines on CSD
+  participants default rules and procedures
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.esma.europa.eu/press-news/consultations/consultation-csdr-guideli
+ nes-csd-participants-default-rules-and-procedures
+URL:https://www.esma.europa.eu/press-news/consultations/consultation-csdr-g
+ uidelines-csd-participants-default-rules-and-procedures
+END:VEVENT
+BEGIN:VEVENT
+UID:eba-328fdf6bc7b8e6ee@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270315
+SUMMARY:EBA consultation closes — Consultation on Regulatory Technical St
+ andards on methodology to estimate P2 and CBR for setting MREL requirement
+ s
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-regulato
+ ry-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-re
+ gulatory-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel
+END:VEVENT
+END:VCALENDAR

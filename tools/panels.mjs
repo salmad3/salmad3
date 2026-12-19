@@ -296,8 +296,8 @@ export function policySummary(docket, w, dark, label = 'Consultations') {
 }
 // The two periods use identical baselines and domains. Instead of a separate
 // y-axis the signed basis-point readings sit below their own trading session.
-export function study(history, w, dark, index = 0) {
-  const { events, count, label } = comparison(history.slice(-60))
+export function study(history, w, dark, index = 0, euro = null) {
+  const { events, count, label } = euro || comparison(history.slice(-60))
   const header = index < 0,
     big = w > 650,
     tiny = w === 270,
@@ -318,9 +318,9 @@ export function study(history, w, dark, index = 0) {
   if (header) {
     const size = big ? 13.8 : tiny ? 11.75 : 12.8
     type(label, 1, 19, size, 'book', muted)
-    if (!small) type('Target', xTarget, 19, size, 'book', muted, 'right')
+    if (!small) type(euro ? 'DFR' : 'Target', xTarget, 19, size, 'book', muted, 'right')
     type(
-      'CORRA vs target, bp',
+      euro ? '€STR − DFR, bp' : 'CORRA vs target, bp',
       (left + right) / 2,
       19,
       size,
@@ -330,8 +330,19 @@ export function study(history, w, dark, index = 0) {
       -0.12,
       right - left + 4,
     )
-    type('At target', xMatch, 19, size, 'book', muted, 'right')
-    if (!small) type(big ? 'Avg. daily volume' : 'Avg. vol.', w - 2, 19, size, 'book', muted, 'right')
+    type(
+      euro ? 'Avg. €STR' : 'At target',
+      xMatch,
+      19,
+      size,
+      'book',
+      muted,
+      'right',
+      0,
+      small ? w - right - 4 : 80,
+    )
+    if (!small)
+      type(big ? 'Avg. daily volume' : 'Avg. vol.', w - 2, 19, size, 'book', muted, 'right')
     return image(s)
   }
   const e = events[index],
@@ -363,31 +374,57 @@ export function study(history, w, dark, index = 0) {
     small ? left - 7 : 54,
   )
   type(
-    e.matching + ' of ' + count,
+    euro ? rate(e.meanRate) : e.matching + ' of ' + count,
     xMatch,
     y,
     font,
     'book',
-    e.matching === count ? accent : ink,
+    euro ? color : e.matching === count ? accent : ink,
     'right',
     -0.16,
     small ? w - right - 9 : 62,
   )
-  if (!small) type(volume(e.meanVol), w - 2, y, font, 'book', ink, 'right', -0.15, w - xMatch - 10)
+  if (!small)
+    type(
+      euro ? '€' + (e.meanVol / 1e9).toFixed(2) + 'B' : volume(e.meanVol),
+      w - 2,
+      y,
+      font,
+      'book',
+      ink,
+      'right',
+      -0.15,
+      w - xMatch - 10,
+    )
   const values = events.flatMap((row) => row.spreads)
-  const hi = Math.max(0, ...values),
-    lo = Math.min(0, ...values)
+  // For the euro area, both windows share a scale of at least one basis
+  // point. Only draw the zero line when that level is in view.
+  const high = Math.max(...values)
+  const low = Math.min(...values)
+  const pad = Math.max(0, 1 - (high - low)) / 2
+  const hi = euro ? high + pad : Math.max(0, high)
+  const lo = euro ? low - pad : Math.min(0, low)
   const a = small ? 15 : 12,
     b = h - 26
   const Y = (v) => (hi !== lo ? a + ((hi - v) * (b - a)) / (hi - lo) : (a + b) / 2)
   const pitch = (right - left) / count
   const pts = e.spreads.map((v, i) => [left + pitch * (i + 0.5), Y(v)])
-  line(left, Y(0), right, Y(0), border, 0.8)
+  if (lo <= 0 && hi >= 0) line(left, Y(0), right, Y(0), border, 0.8)
   for (let i = 1; i < pts.length; i++) line(...pts[i - 1], ...pts[i], color, 1.3)
   for (const [i, [x, y]] of pts.entries()) {
     circle(x, y, 3.15, recent ? color : bg, bg, 2)
     circle(x, y, recent ? 2.45 : 2.2, recent ? color : bg, color, 1.3)
-    type(sign(e.spreads[i]), x, h - 7, small ? 11.7 : 12.7, 'book', axis, 'center', -0.18, pitch - 2)
+    type(
+      sign(e.spreads[i]),
+      x,
+      h - 7,
+      small ? 11.7 : 12.7,
+      'book',
+      axis,
+      'center',
+      -0.18,
+      pitch - (euro ? 4.5 : 2),
+    )
   }
   return image(s)
 }
@@ -534,7 +571,14 @@ export function proposalLabels(s, docket, small, width, font) {
   if (cache.has(key)) return cache.get(key)
   const trim = (t) => fit(s, t, width * 1.115, font, 'regular')
   const titles = docket.events.map((e) =>
-    (e.agency ? financeLabel(e, small) : small ? compactTitle(e.title) : shortTitle(e.title))
+    (docket.label
+      ? docket.label(e, small)
+      : e.agency
+        ? financeLabel(e, small)
+        : small
+          ? compactTitle(e.title)
+          : shortTitle(e.title)
+    )
       .replace(/^(?:Rules|Regulations|Guidelines) Amending (?:the )?/i, '')
       .replace(/^Certain Regulations Made Under the /i, ''),
   )
@@ -559,7 +603,8 @@ export function proposalLabels(s, docket, small, width, font) {
     if (used.has(label)) {
       const suffix = ' (' + (i + 1) + ')'
       s.ctx.font = font + 'px OVregular'
-      label = fit(s, titles[i], width - s.ctx.measureText(suffix).width - 2, font, 'regular') + suffix
+      label =
+        fit(s, titles[i], width - s.ctx.measureText(suffix).width - 2, font, 'regular') + suffix
     }
     used.add(label)
     out[i] = label
@@ -610,9 +655,13 @@ export function proposal(docket, index, width, dark) {
   const R = w - 6,
     useRail = !compact && R - L >= 75
   const titleEnd = useRail ? L - 20 : w - 2
-  const text = proposalLabels(s, docket, compact || (agency && width < 650), titleEnd - start, font)[
-    index
-  ]
+  const text = proposalLabels(
+    s,
+    docket,
+    compact || (agency && width < 650),
+    titleEnd - start,
+    font,
+  )[index]
   type(day(e.closes), 1, mid + 5, font - 0.25, 'sans', color, 'left', -0.19, dateW - 9)
   if (agency && !tiny)
     type(
@@ -718,7 +767,7 @@ export function action(width, right, label, description) {
 
 // The source line is itself a native disclosure. Keep the terms, source
 // definition and original observations available together at every width.
-export function sourceNote(w, date) {
+export function sourceNote(w, date, source = 'New York Fed', action = '') {
   const s = surface(w, 39, false, 2, true)
   const {
     type,
@@ -728,9 +777,18 @@ export function sourceNote(w, date) {
   const size = w > 650 ? 14 : w === 270 ? 12.7 : 13.5
   const y = 39 / 2 - 1 + 0.35 * size
   line(0, 0.65, w, 0.65, grid)
-  const len = type('New York Fed', 1, y, size, 'book', axis, 'left', -0.08)
+  const len = type(source, 1, y, size, 'book', axis, 'left', -0.08)
   type(date, len + (w === 270 ? 11 : 17), y, size - 0.5, 'regular', muted, 'left', -0.09)
-  type(w === 270 ? 'Data & terms' : 'Data and terms', w - 2, y, size, 'book', axis, 'right', -0.08)
+  type(
+    action || (w === 270 ? 'Data & terms' : 'Data and terms'),
+    w - 2,
+    y,
+    size,
+    'book',
+    axis,
+    'right',
+    -0.08,
+  )
   return image(s)
 }
 
@@ -743,7 +801,7 @@ export function firstGroup(events) {
       if (events[i].closes.slice(0, n) !== events[i - 1].closes.slice(0, n)) return i
   return 6
 }
-export function laterDates(w, events) {
+export function laterDates(w, events, noun = 'proposal') {
   const tiny = w === 270,
     big = w > 650
   const s = surface(w, tiny ? 40 : 35, false, 2, true)
@@ -760,7 +818,7 @@ export function laterDates(w, events) {
   const from = first.slice(0, 7) === last.slice(0, 7) ? Number(first.slice(-2)) : day(first)
   const range = first === last ? day(last) : from + '–' + day(last)
   type(
-    events.length + (events.length === 1 ? ' more proposal' : ' more proposals'),
+    events.length + ' more ' + noun + (events.length === 1 ? '' : 's'),
     1,
     y,
     size,

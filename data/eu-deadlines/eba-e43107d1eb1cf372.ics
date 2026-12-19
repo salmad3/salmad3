@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:eba-e43107d1eb1cf372@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270104
+SUMMARY:EBA consultation closes — Consultation on revised Implementing Te
+ chnical Standards on joint decisions on institution-specific prudential re
+ quirements
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-revised-
+ implementing-technical-standards-joint-decisions-institution-specific
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-re
+ vised-implementing-technical-standards-joint-decisions-institution-specifi
+ c
+END:VEVENT
+END:VCALENDAR

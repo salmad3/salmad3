@@ -1,3 +1,4 @@
+import { calendarName as euCalendarName } from './eu-docket.mjs'
 import { execFileSync } from 'node:child_process'
 import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
@@ -23,7 +24,9 @@ function section(readme) {
 function calendars(read) {
   const canada = JSON.parse(read('data/docket.json')).events
   const us = JSON.parse(read('data/us-docket.json')).events
+  const eu = JSON.parse(read('data/eu-docket.json')).events
   return new Set([
+    ...eu.map((e) => 'data/eu-deadlines/' + euCalendarName(e)),
     ...canada.map((e) => 'data/deadlines/' + calendarName(e)),
     ...us.map((e) => 'data/us-deadlines/' + usCalendarName(e)),
   ])
@@ -59,6 +62,10 @@ export function stageGenerated(root = base) {
     'data/us-docket.ics',
     'data/effr.csv',
     'data/effr-60.csv',
+    'data/estr.csv',
+    'data/estr-60.csv',
+    'data/eu-docket.json',
+    'data/eu-docket.ics',
     'data/writing.json',
     ...current.svg,
     ...active,
@@ -68,12 +75,14 @@ export function stageGenerated(root = base) {
   }
 
   const stale = [...old.svg].filter(
-    (path) => !current.svg.has(path) && !current.before.includes(path) && !current.after.includes(path),
+    (path) =>
+      !current.svg.has(path) && !current.before.includes(path) && !current.after.includes(path),
   )
   // syncCalendars removes only verified generated records. Never stage a
   // deletion for an unrelated file it deliberately left behind.
   for (const path of previousFiles)
-    if (!active.has(path) && !lstatSync(join(root, path), { throwIfNoEntry: false })) stale.push(path)
+    if (!active.has(path) && !lstatSync(join(root, path), { throwIfNoEntry: false }))
+      stale.push(path)
 
   git('add', '--', ...next)
   if (stale.length) git('rm', '--cached', '--ignore-unmatch', '--', ...stale)

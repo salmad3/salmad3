@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:esma-4f0e9ffe2588b65b@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270115
+SUMMARY:ESMA consultation closes — Call for evidence on the CCP collatera
+ l tokenisation
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.esma.europa.eu/press-news/consultations/call-evidence-ccp-collate
+ ral-tokenisation
+URL:https://www.esma.europa.eu/press-news/consultations/call-evidence-ccp-c
+ ollateral-tokenisation
+END:VEVENT
+END:VCALENDAR

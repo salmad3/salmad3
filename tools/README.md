@@ -1,12 +1,12 @@
 # Profile charts
 
-The profile combines four [native GitHub disclosures](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections). Click a row or focus it with Tab and press Enter or Space. Each opens a chart or a list of notices with dated attribution at the bottom. Browsers that support grouped disclosures close the other row automatically.
+The profile combines six [native GitHub disclosures](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections). Click a row or focus it with Tab and press Enter or Space. Each opens a chart or a list of notices with dated attribution at the bottom. Browsers that support grouped disclosures close the other row automatically.
 
 ## Automatic updates
 
-[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. The schedule requests a check at 23 minutes past each hour and extra checks at 04:04 and 05:04 UTC to cover local midnight in Ottawa and New York. GitHub can [delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). These are dated snapshots. Opening a profile never queries the data providers.
+[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. The schedule requests a check at 23 minutes past each hour and extra checks at 04:04, 05:04, 22:04 and 23:04 UTC to cover local midnight in Ottawa, New York and Brussels. GitHub can [delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). These are dated snapshots. Opening a profile never queries the data providers.
 
-Each source updates independently. The builder keeps the last verified date if a source fails. It removes deadlines that have already elapsed, even during a Gazette or Federal Register outage. A total outage with no expirations fails the job. The workflow checks the output, stages only the generated section and its files, and skips publication if nothing changed or the branch has moved forward. Changes outside the profile markers are protected. Place personal Markdown above or below the two markers.
+Each source updates independently. The builder keeps the last verified date if a source fails. It removes deadlines that have already elapsed, even during a source outage. A total outage with no expirations fails the job. The workflow checks the output, stages only the generated section and its files, and skips publication if nothing changed or the branch has moved forward. Changes outside the profile markers are protected. Place personal Markdown above or below the two markers.
 
 The source package is configured for salmad3/salmad3. Its calendar and CSV links refer to that public repository. Opening or rebuilding a local copy will never publish changes.
 
@@ -42,9 +42,17 @@ The Effective Federal Funds Rate (EFFR) is subject to the Terms of Use posted at
 
 The chart and [calendar](../data/us-docket.ics) cover the full financial list. Longer lists open at the earliest dates. The last disclosure reveals later proposals. Each date is an all-day calendar entry, shown through the closing day in New York. Where an extension can be matched, the revised notice sets the date and the original proposal stays linked from the calendar. Dates on screen use the last successful verification.
 
+## European Union
+
+**Euro area €STR** shows the [euro short-term rate](https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_short-term_rate/html/index.en.html) for 60 trading sessions. The ECB publishes observations on the following business day. Dates refer to trades. The [CSV](../data/estr-60.csv) pairs each rate with the [ECB deposit facility rate (DFR)](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html) effective on that day. Rate fields are in basis points. Volume is the daily euro amount before trimming.
+
+The two rows compare the latest six sessions with the previous six. If a row would contain multiple deposit rates, both periods shorten equally until each has one rate. Each point is €STR minus DFR in basis points. The date downloads the period’s original €STR data. The spreads and arithmetic averages are profile calculations using [ECB statistics](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html).
+
+**Consultations** includes public consultations and calls for evidence listed by the [European Banking Authority](https://www.eba.europa.eu/publications-and-media/consultations) and the [European Securities and Markets Authority](https://www.esma.europa.eu/press-news/consultations). These registers cover a subset of EU policy. Dates follow the Brussels calendar. The [combined calendar](../data/eu-docket.ics) and individual downloads mark the listed closing day. Check each notice for the submission time and any earlier feedback requests. If either listing fails validation, the combined snapshot keeps its last verified date and drops expired entries.
+
 ## Build locally
 
-Use Node.js 22 or newer. The build uses the included data. The refresh command queries all four public sources and rebuilds the profile. The tests run offline.
+Use Node.js 22 or newer. The build uses the included data. The refresh command queries the public feeds and rebuilds the profile. The tests run offline.
 
 ```sh
 npm ci --ignore-scripts

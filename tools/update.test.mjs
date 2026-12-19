@@ -1,3 +1,9 @@
+import {
+  snapshot as euSnapshot,
+  calendarName as euName,
+  calendar as euCalendar,
+  syncCalendars as syncEU,
+} from './eu-docket.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -47,7 +53,23 @@ const article = {
   title: 'Trading API',
   url: 'https://alpaca.markets/learn/trading-api',
 }
+function euProposal(id) {
+  return euSnapshot(
+    [
+      {
+        agency: 'EBA',
+        title: 'Consultation on ' + id,
+        opens: '2026-12-17',
+        closes: '2027-01-02',
+        url: 'https://www.eba.europa.eu/publications-and-media/events/' + id,
+      },
+    ],
+    new Date('2026-12-19T12:00Z'),
+  )
+}
 const prior = {
+  euData: euProposal('prudential'),
+  euRows: [['2026-12-17', 250, 244.3]],
   rows: [['2026-12-17', 275, 275]],
   data: original,
   fedRows: [['2026-12-17', 412.5, 414]],
@@ -57,10 +79,20 @@ const prior = {
 const fail = async () => {
   throw Error('Offline')
 }
-const offline = { rates: fail, notices: fail, fedRates: fail, usNotices: fail, articles: fail }
+const offline = {
+  rates: fail,
+  notices: fail,
+  fedRates: fail,
+  usNotices: fail,
+  euRates: fail,
+  euNotices: fail,
+  articles: fail,
+}
 
 test('every combination of available sources updates only those sources', async () => {
   const refreshed = {
+    euData: euProposal('markets'),
+    euRows: [['2026-12-18', 250, 244.4]],
     rows: [['2026-12-18', 275, 274]],
     data: { ...original, asOf: '2026-12-20' },
     fedRows: [['2026-12-18', 412.5, 413]],
@@ -72,6 +104,8 @@ test('every combination of available sources updates only those sources', async 
     ['notices', 'data'],
     ['fedRates', 'fedRows'],
     ['usNotices', 'usData'],
+    ['euRates', 'euRows'],
+    ['euNotices', 'euData'],
     ['articles', 'writing'],
   ]
   for (let mask = 1; mask < 2 ** sources.length; mask++) {
@@ -99,20 +133,24 @@ test('a total outage can still retire U.S. calendar days and Canadian cutoff tim
     refreshSources(snapshot, { ...offline, now: new Date(timestamp) })
   await assert.rejects(run(prior, '2026-12-22T04:59:59Z'), /No public source/)
   const first = await run(prior, '2026-12-22T05:00:00Z')
-  assert.equal(first.warnings.length, 5)
+  assert.equal(first.warnings.length, 7)
   assert.equal(first.usData.asOf, prior.usData.asOf)
   assert.equal(first.usData.expiredOffline, true)
   assert.deepEqual(first.usData.events, [])
   assert.equal(first.data, original)
   await assert.rejects(run(first, '2026-12-24T04:58:59Z'), /No public source/)
   const result = await run(first, original.events[0].deadline)
-  assert.equal(result.warnings.length, 5)
+  assert.equal(result.warnings.length, 7)
   assert.equal(result.writing, prior.writing)
   assert.equal(result.rows, prior.rows)
   assert.equal(result.fedRows, prior.fedRows)
   assert.equal(result.data.asOf, original.asOf)
   assert.equal(result.data.expiredOffline, true)
   assert.deepEqual(result.data.events, [])
+  const afterBrussels = await run(result, '2027-01-02T23:00:00Z')
+  assert.equal(afterBrussels.euData.expiredOffline, true)
+  assert.equal(afterBrussels.euData.asOf, prior.euData.asOf)
+  assert.deepEqual(afterBrussels.euData.events, [])
 })
 
 function fixture(t) {
@@ -156,6 +194,11 @@ function fixture(t) {
     write('data/us-docket.ics', usCalendar(data.events))
     syncUS(data.events, join(root, 'data/us-deadlines'))
   }
+  const euDocket = (data) => {
+    write('data/eu-docket.json', JSON.stringify(data))
+    write('data/eu-docket.ics', euCalendar(data.events))
+    syncEU(data.events, join(root, 'data/eu-deadlines'))
+  }
   mkdirSync(join(root, 'assets'))
   mkdirSync(join(root, 'data'))
   for (const path of [
@@ -167,18 +210,21 @@ function fixture(t) {
     'data/overnight-60.csv',
     'data/effr.csv',
     'data/effr-60.csv',
+    'data/estr.csv',
+    'data/estr-60.csv',
   ])
     write(path, 'same\n')
   profile('old')
   write('data/writing.json', JSON.stringify(prior.writing))
   docket(original)
   usDocket(prior.usData)
+  euDocket(prior.euData)
   git('init', '-q')
   git('add', '.')
   git('commit', '-qm', 'Initial snapshot')
   const staged = () =>
     git('diff', '--cached', '--name-status', '--no-renames').trim().split('\n').filter(Boolean)
-  return { root, write, git, staged, profile, docket, usDocket }
+  return { root, write, git, staged, profile, docket, usDocket, euDocket }
 }
 
 test('an unchanged refresh stages nothing, including unrelated working files', (t) => {
@@ -272,4 +318,28 @@ test('staging stops if prose changed, a chart is missing or unrelated files were
   f.write('assets/personal.svg', 'unrelated')
   f.git('add', 'assets/personal.svg')
   assert.throws(() => stageGenerated(f.root), /Unexpected staged/)
+})
+
+test('EU updates stage only the relevant observations, listings and calendars', (t) => {
+  const f = fixture(t)
+  const next = euProposal('markets')
+  f.write('data/estr.csv', 'updated')
+  f.write('data/estr-60.csv', 'updated')
+  f.write('data/eu-deadlines/unrelated.ics', 'unrelated')
+  f.euDocket(next)
+  stageGenerated(f.root)
+  assert.deepEqual(
+    f.staged().sort(),
+    [
+      'M\tdata/estr.csv',
+      'M\tdata/estr-60.csv',
+      'M\tdata/eu-docket.json',
+      'M\tdata/eu-docket.ics',
+      'D\tdata/eu-deadlines/' + euName(prior.euData.events[0]),
+      'A\tdata/eu-deadlines/' + euName(next.events[0]),
+    ].sort(),
+  )
+  f.git('commit', '-qm', 'EU rollover')
+  stageGenerated(f.root)
+  assert.deepEqual(f.staged(), [])
 })

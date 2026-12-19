@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:eba-328fdf6bc7b8e6ee@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270315
+SUMMARY:EBA consultation closes — Consultation on Regulatory Technical St
+ andards on methodology to estimate P2 and CBR for setting MREL requirement
+ s
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-regulato
+ ry-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-re
+ gulatory-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel
+END:VEVENT
+END:VCALENDAR

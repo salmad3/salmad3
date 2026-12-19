@@ -1,3 +1,4 @@
+import { europeanUnion } from './eu-profile.mjs'
 import { savedWriting } from './writing.mjs'
 import { writingIndex } from './writing-art.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -446,6 +447,8 @@ function financialConsultations(docket) {
 const usRates = federalFunds(savedFed())
 const usPolicy = financialConsultations(savedUsDocket())
 
+const eu = europeanUnion({ raw, picture, link, toggle })
+
 // Only replace the data section. Personal text can be edited freely outside these markers.
 const doc = read('README.md')
 const start = '<!-- profile:start -->',
@@ -468,6 +471,10 @@ const markdown =
   usRates +
   '\n\n' +
   usPolicy +
+  '\n\n#### European Union\n\n' +
+  eu.rates +
+  '\n\n' +
+  eu.policy +
   '\n\n' +
   doc.slice(doc.indexOf(end))
 writeFileSync(destination + 'README.md', markdown)
@@ -476,6 +483,6 @@ console.log(
   'characters,',
   stored.size,
   'SVGs,',
-  events.length + savedUsDocket().events.length,
+  events.length + savedUsDocket().events.length + eu.count,
   'notices',
 )

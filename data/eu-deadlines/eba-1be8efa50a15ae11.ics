@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:eba-1be8efa50a15ae11@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270201
+SUMMARY:EBA consultation closes — Consultation on draft reporting technic
+ al package
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nThe
+  EBA requests feedback on Reporting 4.4 by 30 January 2027\, before the li
+ sted 1 February close.\nhttps://www.eba.europa.eu/publications-and-media/e
+ vents/consultation-draft-reporting-technical-package
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-dr
+ aft-reporting-technical-package
+END:VEVENT
+END:VCALENDAR

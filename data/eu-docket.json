@@ -1,0 +1,91 @@
+{
+  "source": "https://www.esma.europa.eu/press-news/consultations",
+  "sources": {
+    "ESMA": "https://www.esma.europa.eu/press-news/consultations",
+    "EBA": "https://www.eba.europa.eu/publications-and-media/consultations"
+  },
+  "asOf": "2026-12-19",
+  "events": [
+    {
+      "id": "eba-766e0af84064167f",
+      "agency": "EBA",
+      "title": "Consultation on draft RTS on operational risk management framework",
+      "opens": "2026-08-26",
+      "closes": "2026-12-31",
+      "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-draft-rts-operational-risk-management-framework",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "eba-e43107d1eb1cf372",
+      "agency": "EBA",
+      "title": "Consultation on revised Implementing Technical Standards on joint decisions on institution-specific prudential requirements",
+      "opens": "2026-09-25",
+      "closes": "2027-01-04",
+      "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-revised-implementing-technical-standards-joint-decisions-institution-specific",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "esma-4f0e9ffe2588b65b",
+      "agency": "ESMA",
+      "title": "Call for evidence on the CCP collateral tokenisation",
+      "opens": "2026-10-09",
+      "closes": "2027-01-15",
+      "url": "https://www.esma.europa.eu/press-news/consultations/call-evidence-ccp-collateral-tokenisation",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "eba-65c60877ba8a535f",
+      "agency": "EBA",
+      "title": "Consultation on Guidelines for making and designing data requests",
+      "opens": "2026-12-07",
+      "closes": "2027-01-31",
+      "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-guidelines-making-and-designing-data-requests",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "eba-1be8efa50a15ae11",
+      "agency": "EBA",
+      "title": "Consultation on draft reporting technical package",
+      "opens": "2026-12-18",
+      "closes": "2027-02-01",
+      "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-draft-reporting-technical-package",
+      "note": "The EBA requests feedback on Reporting 4.4 by 30 January 2027, before the listed 1 February close.",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "esma-2839de061e0ab1d3",
+      "agency": "ESMA",
+      "title": "Call for evidence for supporting the assessment of the effectiveness of the Active Account Requirement",
+      "opens": "2026-12-11",
+      "closes": "2027-02-12",
+      "url": "https://www.esma.europa.eu/press-news/consultations/call-evidence-supporting-assessment-effectiveness-active-account",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "esma-a50785d4494c0fd0",
+      "agency": "ESMA",
+      "title": "Consultation on CSDR Guidelines on CSD participants default rules and procedures",
+      "opens": "2026-12-18",
+      "closes": "2027-02-12",
+      "url": "https://www.esma.europa.eu/press-news/consultations/consultation-csdr-guidelines-csd-participants-default-rules-and-procedures",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "eba-328fdf6bc7b8e6ee",
+      "agency": "EBA",
+      "title": "Consultation on Regulatory Technical Standards on methodology to estimate P2 and CBR for setting MREL requirements",
+      "opens": "2026-12-15",
+      "closes": "2027-03-15",
+      "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-regulatory-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel",
+      "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    }
+  ]
+}

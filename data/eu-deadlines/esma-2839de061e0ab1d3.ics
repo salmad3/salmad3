@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:esma-2839de061e0ab1d3@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270212
+SUMMARY:ESMA consultation closes — Call for evidence for supporting the a
+ ssessment of the effectiveness of the Active Account Requirement
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.esma.europa.eu/press-news/consultations/call-evidence-supporting-
+ assessment-effectiveness-active-account
+URL:https://www.esma.europa.eu/press-news/consultations/call-evidence-suppo
+ rting-assessment-effectiveness-active-account
+END:VEVENT
+END:VCALENDAR

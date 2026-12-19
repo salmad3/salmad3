@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:eba-766e0af84064167f@salmad3.github.io
+DTSTAMP:20261219T171336Z
+LAST-MODIFIED:20261219T171336Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261231
+SUMMARY:EBA consultation closes — Consultation on draft RTS on operationa
+ l risk management framework
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-draft-rt
+ s-operational-risk-management-framework
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-dr
+ aft-rts-operational-risk-management-framework
+END:VEVENT
+END:VCALENDAR
