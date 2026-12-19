@@ -70,6 +70,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check for the CADD report reader
@@ -113,6 +117,13 @@ jobs:
           # A regular push also rejects a concurrent update after the check above.
           git "${auth[@]}" push origin "HEAD:$GITHUB_REF"
           echo "Published [$(git rev-parse --short HEAD)]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$(git rev-parse HEAD))." >> "$GITHUB_STEP_SUMMARY"
+      # Publish unaffected data first. A fallback must remain visible in the
+      # run history and cannot satisfy the retry's completeness check.
+      - name: Flag incomplete refresh
+        if: steps.refresh.outputs.verified != 'true' && steps.publish.outputs.superseded != 'true'
+        run: |
+          echo "::error::Some feeds used saved data. See the source table in the run summary."
+          exit 1
       - name: Record complete refresh
         if: steps.refresh.outputs.verified == 'true' && steps.publish.outputs.superseded != 'true'
         run: echo "All ten feeds verified." >> "$GITHUB_STEP_SUMMARY"

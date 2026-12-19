@@ -65,3 +65,33 @@ test('an in-progress check and a skipped retry never hide or extend a real refre
   assert.equal(recentRefresh(api, 'main', now).id, 42)
   assert.equal(recentRefresh(api, 'main', now + 10 * 60000), null)
 })
+
+test('read-only pull requests rebuild from saved inputs without live queries or publishing', () => {
+  const check = read('.github/workflows/check.yml')
+  assert.match(check, /\n  pull_request:/)
+  assert.match(check, /contents: read/)
+  assert.match(check, /persist-credentials: false/)
+  assert.match(check, /npm ci --ignore-scripts/)
+  assert.match(check, /npm run build/)
+  assert.match(check, /npm test/)
+  assert.match(check, /git diff --exit-code/)
+  assert.match(check, /git ls-files --others/)
+  assert.doesNotMatch(check, /pull_request_target|: write|npm run refresh|git push|GH_TOKEN/)
+  for (const file of [check, read('.github/workflows/refresh.yml')])
+    for (const [, ref] of file.matchAll(/uses: [^@\n]+@(\S+)/g)) assert.match(ref, /^[0-9a-f]{40}$/)
+})
+
+test('incomplete refreshes publish only validated changes and stay eligible for retry', () => {
+  const workflow = read('.github/workflows/refresh.yml')
+  const steps = [
+    'npm test',
+    'node tools/stage.mjs',
+    'id: publish',
+    'name: Flag incomplete refresh',
+    'name: ' + completionStep,
+  ].map((s) => workflow.indexOf(s))
+  assert.ok(steps.every((i, k) => i >= 0 && (!k || i > steps[k - 1])))
+  const gate = workflow.slice(steps[3], steps[4])
+  assert.match(gate, /steps.refresh.outputs.verified != 'true'/)
+  assert.match(gate, /exit 1/)
+})

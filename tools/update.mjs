@@ -19,7 +19,7 @@ import { savedFed, fetchFed, fedCSV } from './fed.mjs'
 import { savedWriting, fetchWriting } from './writing.mjs'
 import { savedQcad, fetchQcad } from './qcad.mjs'
 import { savedCadd, fetchCadd } from './cadd.mjs'
-import { savedSupply, fetchSupply } from './token-supply.mjs'
+import { ContractMismatchError, savedSupply, fetchSupply } from './token-supply.mjs'
 import {
   savedUsDocket,
   live as liveUS,
@@ -27,6 +27,18 @@ import {
   calendar as usCalendar,
   syncCalendars as syncUS,
 } from './us-docket.mjs'
+
+// Only fixed descriptions enter the Markdown summary and workflow annotations.
+// Network and parser errors can contain untrusted response text.
+function failureReason(error) {
+  if (error instanceof ContractMismatchError) return 'issuer contract list changed'
+  if (error?.code === 'ENOENT' && error?.path === 'pdftotext') return 'missing PDF reader'
+  if (['TimeoutError', 'AbortError'].includes(error?.name)) return 'request timed out'
+  if (error instanceof SyntaxError) return 'invalid response format'
+  if (error?.message === 'fetch failed') return 'network error'
+  if (/stale|regressed|backwards/i.test(error?.message ?? '')) return 'stale or regressed data'
+  return 'request or validation failed'
+}
 
 export async function refreshSources(
   prior,
@@ -45,16 +57,19 @@ export async function refreshSources(
   } = {},
 ) {
   const warnings = []
+  let contractDrift = false
   async function refresh(name, fetchData, previous, prune) {
     try {
       return await fetchData(previous)
-    } catch {
+    } catch (error) {
+      if (error instanceof ContractMismatchError) contractDrift = true
       let kept = 'the previous article list'
       if (prune) kept = 'unexpired entries from ' + previous.asOf
       else if (Array.isArray(previous)) kept = 'rates through ' + previous.at(-1)[0]
       else if (previous.observations) kept = 'issuer data from ' + previous.observations.at(-1).date
       else if (previous.date) kept = 'on-chain supply from ' + previous.date
-      warnings.push({ source: name, message: name + ' unavailable. Keeping ' + kept + '.' })
+      const message = name + ' unavailable (' + failureReason(error) + '). Keeping ' + kept + '.'
+      warnings.push({ source: name, message })
       return prune ? prune(previous, now) : previous
     }
   }
@@ -72,6 +87,15 @@ export async function refreshSources(
   ]
   const [rows, data, fedRows, usData, euRows, euData, writing, qcad, cadd, supply] =
     await Promise.all(requests)
+  // A confirmed listing change invalidates totals from the old contract set.
+  // A temporary problem fetching an issuer report does not block chain reads.
+  if (contractDrift && !warnings.some((w) => w.source === 'On-chain supply')) {
+    warnings.push({
+      source: 'On-chain supply',
+      message:
+        'Issuer contract list changed. Keeping on-chain supply from ' + prior.supply.date + '.',
+    })
+  }
   // Keep expiry working even through a total outage. Never advance the date
   // on a stale feed just because another source refreshed successfully.
   if (
@@ -91,26 +115,17 @@ export async function refreshSources(
     writing,
     qcad,
     cadd,
-    supply,
+    supply: contractDrift ? prior.supply : supply,
     warnings,
   }
 }
 
-export function refreshReport({
-  rows,
-  data,
-  fedRows,
-  usData,
-  euRows,
-  euData,
-  writing,
-  qcad,
-  cadd,
-  supply,
-  warnings,
-}) {
+export function refreshReport(
+  { rows, data, fedRows, usData, euRows, euData, writing, qcad, cadd, supply, warnings },
+  checkedAt = new Date(),
+) {
   const report = [
-    '### Profile data checked ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+    '### Profile data checked ' + checkedAt.toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
     '',
     '| Source | Latest data | Status |',
     '| --- | --- | --- |',
@@ -132,6 +147,21 @@ export function refreshReport({
       '| ' + source + ' | ' + date + ' | ' + (fallback ? 'Saved data' : 'Verified') + ' |',
     )
   }
+  const day = checkedAt.toISOString().slice(0, 10)
+  const age = (Date.parse(day) - Date.parse(cadd.observations.at(-1).date)) / 86400000
+  report.push(
+    '',
+    'The saved supply snapshot was taken at ' +
+      supply.checkedAt.slice(0, 16).replace('T', ' ') +
+      ' UTC. Its timestamp advances on a balance change or a new UTC day.',
+    '',
+    'The CADD report is ' +
+      age +
+      (age === 1 ? ' calendar day' : ' calendar days') +
+      ' old. Verification confirms the amounts in that publication.',
+  )
+  if (warnings.length)
+    report.push('', '#### Retained data', '', ...warnings.map((w) => '- ' + w.message))
   return report.join('\n') + '\n'
 }
 

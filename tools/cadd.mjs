@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { parse } from 'parse5'
+import { ContractMismatchError, verifyIssuerContracts } from './token-supply.mjs'
 
 const source = 'https://tetradg.com/legal/cadd-reserve-attestations'
+const listing = 'https://tetradg.com/legal/supported-blockchains'
 const file = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,100})\/view(?:\?usp=[\w-]+)?$/
 const limit = 90
 const day = 86400000
@@ -10,6 +12,49 @@ const day = 86400000
 function* find(node, tag) {
   if (node.nodeName === tag) yield node
   for (const child of node.childNodes ?? []) yield* find(child, tag)
+}
+
+// Tetra publishes a network list and separate contract records. Check both
+// independently of their order and of the human-readable explorer captions.
+export function checkCaddContracts(html) {
+  const doc = parse(html)
+  const invalid = () => new Error('Unreadable CADD issuer contract listing')
+  const href = (node) => node.attrs.find((attr) => attr.name === 'href')?.value
+  function link(node) {
+    const links = [...find(node, 'a')]
+    if (links.length !== 1) throw invalid()
+    return href(links[0])
+  }
+  const records = []
+  for (const p of find(doc, 'p')) {
+    const text = [...find(p, '#text')]
+      .map((n) => n.value)
+      .join(' ')
+      .trim()
+    if (!/^Network\s*:/i.test(text)) continue
+    function field(pattern) {
+      const matches = [...text.matchAll(pattern)]
+      if (matches.length !== 1) throw invalid()
+      return matches[0][1]
+    }
+    const network = field(/\bNetwork\s*:\s*(\S+)/gi).toUpperCase()
+    const ticker = field(/\bTicker\s*:\s*(\S+)/gi)
+    const decimals = Number(field(/\bDecimals\s*:\s*(\d+)(?=\s|$)/gi))
+    const address = field(/\bContract\s+address\s*:\s*(\S+)/gi)
+    if (ticker !== 'CADD') throw new ContractMismatchError('CADD')
+    const name = network === 'ETH' ? 'Ethereum' : network[0] + network.slice(1).toLowerCase()
+    records.push({ name, decimals, address, link: link(p) })
+  }
+  const lists = [...find(doc, 'ul')].filter((list) =>
+    [...find(list, 'a')].some((a) => /\/(token|address)\//.test(href(a))),
+  )
+  if (lists.length !== 1) throw invalid()
+  const networks = [...find(lists[0], 'li')].map((li) => ({ link: link(li) }))
+  verifyIssuerContracts('CADD', networks)
+  // A partial set of paragraphs alongside an intact list can just mean the
+  // document was truncated or its layout changed.
+  if (records.length < networks.length) throw invalid()
+  verifyIssuerContracts('CADD', records)
 }
 
 // Only follow the issuer's explicit daily report link. The same page also
@@ -127,6 +172,7 @@ async function download(url) {
 }
 
 export async function fetchCadd(prior, now = new Date()) {
+  checkCaddContracts((await download(listing)).toString('utf8'))
   const url = caddDailyUrl((await download(source)).toString('utf8'))
   const id = file.exec(url)[1]
   const pdf = await download(

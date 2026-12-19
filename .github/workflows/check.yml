@@ -1,0 +1,35 @@
+name: Check profile
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build from checked-in snapshots
+        run: npm run build
+      - name: Test the generator and feed adapters
+        run: npm test
+      - name: Check that generated files are current
+        run: |
+          git diff --exit-code --stat
+          if [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
+            git ls-files --others --exclude-standard
+            exit 1
+          fi

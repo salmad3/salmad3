@@ -408,3 +408,44 @@ test('EU updates stage only the relevant observations, listings and calendars', 
   stageGenerated(f.root)
   assert.deepEqual(f.staged(), [])
 })
+
+test('the report distinguishes report age from fetch time and does not echo untrusted errors', async () => {
+  const next = await refreshSources(prior, {
+    ...offline,
+    now: new Date('2026-12-19T23:23:00Z'),
+    rates: async () => prior.rows,
+    cadd: async () => {
+      throw Object.assign(Error('unsafe\n::error::injected'), { code: 'ENOENT', path: 'pdftotext' })
+    },
+  })
+  const report = refreshReport(next, new Date('2026-12-19T23:23:00Z'))
+  assert.match(report, /CADD report is 2 calendar days old/)
+  assert.match(report, /missing PDF reader/)
+  assert.match(report, /2026-12-19 18:00 UTC/)
+  assert.doesNotMatch(report, /injected|unsafe/)
+})
+
+test('a changed issuer contract set blocks publication of old-set totals only on confirmed drift', async () => {
+  const { ContractMismatchError } = await import('./token-supply.mjs')
+  for (const field of ['qcad', 'cadd']) {
+    const current = chainSnapshot('2026-12-20')
+    const methods = {
+      ...offline,
+      now: new Date('2026-12-19T23:23:00Z'),
+      rates: async () => prior.rows,
+      supply: async () => current,
+    }
+    const outage = await refreshSources(prior, methods)
+    assert.equal(outage.supply, current)
+    const result = await refreshSources(prior, {
+      ...methods,
+      [field]: async () => {
+        throw new ContractMismatchError('changed address')
+      },
+    })
+    assert.equal(result.supply, prior.supply)
+    assert.equal(result[field], prior[field])
+    assert.equal(result.warnings.filter((w) => w.source === 'On-chain supply').length, 1)
+    assert.match(refreshReport(result), /issuer contract list changed/i)
+  }
+})

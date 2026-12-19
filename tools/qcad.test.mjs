@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fetchQcad, savedQcad } from './qcad.mjs'
+import { ContractMismatchError } from './token-supply.mjs'
 
 const now = new Date('2026-12-19T04:00:00Z')
 function report(date = '2026-12-19') {
@@ -9,9 +10,27 @@ function report(date = '2026-12-19') {
     totalSupply: '320.123456',
     totalFiatReserves: '320.22',
     chains: [
-      { name: 'Base', chain: 'BASE', totalSupply: '0', lastSyncedAt },
-      { name: 'Ethereum', chain: 'ETH', totalSupply: '300.123456', lastSyncedAt },
-      { name: 'Arc', chain: 'ARC', totalSupply: '20', lastSyncedAt },
+      {
+        name: 'Base',
+        chain: 'BASE',
+        totalSupply: '0',
+        link: 'https://basescan.org/token/0xA15705E6fC8b3E08e7253f3758dE1a754baA0761',
+        lastSyncedAt,
+      },
+      {
+        name: 'Ethereum',
+        chain: 'ETH',
+        totalSupply: '300.123456',
+        link: 'https://etherscan.io/token/0x3Fa142dD3f384414e05E71Ad0939274EdC82EC0A',
+        lastSyncedAt,
+      },
+      {
+        name: 'Arc',
+        chain: 'ARC',
+        totalSupply: '20',
+        link: 'https://explorer.arc.io/token/0xd70C2FA4232e054B373eFAEa98E4138511c2a309',
+        lastSyncedAt,
+      },
     ],
   }
 }
@@ -145,4 +164,61 @@ test('QCAD rejects bad quantities, partial or mismatched networks, and stale or 
     data = report(date)
     await assert.rejects(fetchQcad(undefined, now), /sync/)
   }
+})
+
+test('a changed QCAD contract set must stop before falling back to a lagging mirror', async (t) => {
+  let data
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    calls.push(url)
+    return reply(url === 'https://stablecorp.ca/api/reserves' ? data : report())
+  })
+  for (const change of [
+    (r) => {
+      r.chains[0].link = r.chains[0].link.slice(0, -1) + '2'
+    },
+    (r) => {
+      r.chains[1].link = r.chains[2].link
+    },
+    (r) => r.chains.shift(),
+    (r) =>
+      r.chains.push({
+        ...r.chains[0],
+        name: 'New network',
+        chain: 'NEW',
+        link: 'https://example.org/token/1234',
+      }),
+  ]) {
+    calls.length = 0
+    data = report()
+    change(data)
+    await assert.rejects(fetchQcad(undefined, now), ContractMismatchError)
+    assert.deepEqual(calls, ['https://stablecorp.ca/api/reserves'])
+  }
+})
+
+test('QCAD never uses untrusted explorer origins as evidence or request destinations', async (t) => {
+  let data
+  const calls = new Set()
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    calls.add(url)
+    return reply(data)
+  })
+  for (const origin of [
+    'http://basescan.org',
+    'https://basescan.org.invalid',
+    'https://user@basescan.org',
+    'https://basescan.org:8123',
+  ]) {
+    data = report()
+    data.chains[0].link = data.chains[0].link.replace('https://basescan.org', origin)
+    await assert.rejects(fetchQcad(undefined, now), /Unreadable QCAD/)
+  }
+  assert.deepEqual(
+    [...calls],
+    [
+      'https://stablecorp.ca/api/reserves',
+      'https://api.sdc.stablecorp.ca/reports/balances?type=unformatted_text',
+    ],
+  )
 })

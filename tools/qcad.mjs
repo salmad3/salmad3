@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { ContractMismatchError, verifyIssuerContracts } from './token-supply.mjs'
 
 // Stablecorp's reserve page reads these two public endpoints in order. Both
 // serve one issuer report. Independent monthly attestations are separate.
@@ -71,8 +72,9 @@ export function savedQcad() {
 }
 
 function observation(report, url, now) {
-  if (!Array.isArray(report.chains) || report.chains.length !== names.length)
+  if (!Array.isArray(report.chains) || report.chains.some((e) => !e?.chain || !e.name))
     throw Error('Unexpected QCAD networks')
+  verifyIssuerContracts('QCAD', report.chains)
   const chains = {}
   const lastSyncedAt = {}
   let date
@@ -149,7 +151,8 @@ export async function fetchQcad(prior, now = new Date()) {
       const observations = [...previous, row].slice(-historyLimit)
       return validate({ symbol: 'QCAD', source, observations })
     } catch (error) {
-      if (url === feeds.at(-1)) throw error
+      // A lagging mirror must not hide a confirmed contract change.
+      if (error instanceof ContractMismatchError || url === feeds.at(-1)) throw error
     }
   }
 }

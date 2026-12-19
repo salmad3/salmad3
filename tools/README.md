@@ -8,7 +8,11 @@ The profile combines seven [native GitHub disclosures](https://docs.github.com/e
 
 Changes to the workflow, generator scripts or package files on `main` also trigger a refresh. The [run summaries](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml) show when the feeds were checked, the latest date for each source, any saved data used and the publication result. These are dated snapshots. Opening a profile never queries the data providers.
 
-Each source updates independently. The builder keeps the last verified date if a source fails. It removes deadlines that have already elapsed, even during a source outage. A total outage with no expirations fails the job. The workflow checks the output, stages only the generated section and its files, and skips publication if nothing changed or the branch has moved forward. Changes outside the profile markers are protected. Place personal Markdown above or below the two markers.
+Each source updates independently. The builder keeps the last verified date if a source fails. It removes deadlines that have already elapsed, even during a source outage. A total outage with no expirations fails the job. The workflow checks the output, stages only the generated section and its files, and skips publication if nothing changed or the branch has moved forward. A partial refresh publishes any valid changes first, then reports failure with the affected sources listed in the summary. This keeps the retry eligible. Changes outside the profile markers are protected. Place personal Markdown above or below the two markers.
+
+The [pull request check](../.github/workflows/check.yml) uses read-only repository permissions. It builds from checked-in data, runs the test suite and checks for uncommitted output. It never runs the publisher.
+
+To investigate a missed update, compare [scheduled runs](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml?query=event%3Aschedule) with the full run list. A manual check can suppress a redundant retry. The hourly primary bypasses the retry check. Inspect the source table and the final “Record complete refresh” step to confirm all ten sources were verified. A successful check can leave the Git history unchanged.
 
 The source package is configured for salmad3/salmad3. Its calendar and CSV links refer to that public repository. Opening or rebuilding a local copy will never publish changes.
 
@@ -32,7 +36,7 @@ Follow the title for the official notice and closing time. The full title and pr
 
 **CAD stablecoins** tracks two Canadian-dollar tokens. The [supply breakdown](../data/stablecoins.md) links each amount to the issuer-listed token contract or mint. The five peaks correspond to networks in table order. Each edge shows how one token is distributed across those networks. The copper point marks the largest CADD share.
 
-The refresh reads finalized supplies on all five networks. It retains the last complete snapshot if any network fails. A change in raw supply or a new UTC day advances the snapshot. [Stablecorp](https://stablecorp.ca/transparency) and [CAD Digital](https://tetradg.com/legal/cadd-reserve-attestations) refresh independently. Coverage compares each issuer’s reserves and supply in the same report. The policy link follows the open Stablecoin Regulations notice, then returns to the Bank of Canada.
+The refresh reads finalized supplies on all five networks. It retains the last complete snapshot if any network fails. A change in raw supply or a new UTC day advances the snapshot. [Stablecorp](https://stablecorp.ca/transparency) and [CAD Digital](https://tetradg.com/legal/cadd-reserve-attestations) refresh independently. Before accepting an issuer report, the adapters check the published contract listings against the addresses used for chain reads. A confirmed mismatch retains the prior issuer and supply snapshots for review. A transient listing outage retains only the affected issuer report. The Actions summary shows the age of the CADD report separately from the fetch time. Coverage compares each issuer’s reserves and supply in the same report. The policy link follows the open Stablecoin Regulations notice, then returns to the Bank of Canada.
 
 ## United States
 

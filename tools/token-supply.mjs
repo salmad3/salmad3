@@ -232,3 +232,58 @@ export function tokenExplorer(network, symbol) {
       throw Error('Unknown token network')
   }
 }
+
+// An issuer can replace a contract or add a network before the monitor has
+// been reviewed. Distinguish that signal from a missing or unreadable page.
+export class ContractMismatchError extends Error {
+  constructor(symbol) {
+    super(symbol + ' issuer contract list differs from the monitored contracts')
+    this.name = 'ContractMismatchError'
+  }
+}
+
+// Issuer links are evidence only. Never send requests to a discovered URL.
+// The explorer origin disambiguates Ethereum and Base, which share an address.
+export function verifyIssuerContracts(symbol, entries) {
+  const expected = chains
+    .filter((c) => c.tokens[symbol])
+    .map((c) => ({
+      name: c.name,
+      token: c.tokens[symbol],
+      explorer: new URL(tokenExplorer(c.name, symbol)),
+    }))
+  const seen = new Set()
+  const malformed = () => new Error('Unreadable ' + symbol + ' issuer contract listing')
+  if (!entries.length) throw malformed()
+  for (const { name, link, address, decimals } of entries) {
+    if (typeof link !== 'string' || !URL.canParse(link)) throw malformed()
+    const url = new URL(link)
+    if (url.protocol !== 'https:' || url.username || url.password) throw malformed()
+    const chain = expected.find((c) => c.explorer.origin === url.origin)
+    if (!chain) {
+      if (entries.length > expected.length || (name && !expected.some((c) => c.name === name)))
+        throw new ContractMismatchError(symbol)
+      throw malformed()
+    }
+    const [contract, precision] = chain.token
+    const path = chain.explorer.pathname.split('/')[1]
+    const parts = url.pathname.match(/^\/(token|address)\/([A-Za-z0-9]+)\/?$/)
+    // The detailed CADD rows on Etherscan and BaseScan use /address/ links.
+    const alternate = symbol === 'CADD' && ['Ethereum', 'Base'].includes(chain.name)
+    if (!parts || (parts[1] !== path && !alternate)) throw malformed()
+    const normalize = (id) => {
+      if (typeof id !== 'string') throw malformed()
+      return chain.name === 'Solana' ? id : id.toLowerCase()
+    }
+    if (
+      seen.has(chain.name) ||
+      (name != null && name !== chain.name) ||
+      normalize(parts[2]) !== contract ||
+      (address != null && normalize(address) !== contract) ||
+      (decimals != null && decimals !== precision)
+    )
+      throw new ContractMismatchError(symbol)
+    seen.add(chain.name)
+  }
+  if (seen.size !== expected.length) throw new ContractMismatchError(symbol)
+}
