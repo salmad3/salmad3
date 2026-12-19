@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//Canada Gazette consultation deadlines//EN
+CALSCALE:GREGORIAN
+NAME:Canada Gazette consultation deadlines
+X-WR-CALNAME:Canada Gazette consultation deadlines
+BEGIN:VEVENT
+UID:gazette.gc.ca/rp-pr/p1/2026/2026-10-31/html/reg1-eng.html@salmad3.githu
+ b.io
+DTSTAMP:20261219T001623Z
+LAST-MODIFIED:20261219T001623Z
+SEQUENCE:0
+DTSTART:20270115T045900Z
+SUMMARY:Regulations Amending the Clean Fuel Regulations and the Environment
+ al Violations Administrative Monetary Penalties Regulations
+TRANSP:TRANSPARENT
+DESCRIPTION:Comments opened 2026-10-31.\nhttps://gazette.gc.ca/rp-pr/p1/202
+ 6/2026-10-31/html/reg1-eng.html
+URL:https://gazette.gc.ca/rp-pr/p1/2026/2026-10-31/html/reg1-eng.html
+END:VEVENT
+END:VCALENDAR

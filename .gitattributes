@@ -1,0 +1,2 @@
+data/*.ics -text whitespace=cr-at-eol
+data/deadlines/*.ics -text whitespace=cr-at-eol

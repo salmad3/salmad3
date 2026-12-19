@@ -1,0 +1,54 @@
+name: Refresh profile data
+on:
+  schedule:
+    - cron: '23 * * * *'
+    # Cover midnight in Ottawa under both summer and winter time.
+    - cron: '4 4,5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-refresh
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Refresh public data and rebuild the profile
+        run: npm run refresh
+      - name: Validate data, calendar files and rendered charts
+        run: npm test
+      - name: Stage only generated files
+        run: node tools/stage.mjs
+      - name: Publish changed data on the default branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then
+            echo "Published data is unchanged."
+            exit 0
+          fi
+          # If the author published while this job ran, the next job will use their new version.
+          auth=(-c credential.helper= -c 'credential.helper=!gh auth git-credential')
+          remote=$(git "${auth[@]}" ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+          if [[ "$remote" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on the branch. Skipping this refresh."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh overnight rates and public comment deadlines'
+          # A regular push also rejects a concurrent update after the check above.
+          git "${auth[@]}" push origin "HEAD:$GITHUB_REF"

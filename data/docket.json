@@ -1,0 +1,86 @@
+{
+  "source": "https://gazette.gc.ca/consult/consult2-eng.html",
+  "asOf": "2026-12-19",
+  "events": [
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-10-24/html/reg1-eng.html",
+      "title": "Stablecoin Regulations",
+      "opens": "2026-10-24",
+      "closes": "2026-12-23",
+      "time": "23:59 EST",
+      "deadline": "2026-12-24T04:59:00.000Z",
+      "updated": "2026-12-19T00:16:23.731Z",
+      "sequence": 0
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-11-28/html/reg1-eng.html",
+      "title": "Regulations Amending Certain Regulations Made Under the Customs Act",
+      "opens": "2026-11-28",
+      "closes": "2026-12-28",
+      "time": "23:59 EST",
+      "deadline": "2026-12-29T04:59:00.000Z",
+      "updated": "2026-12-19T00:16:23.731Z",
+      "sequence": 0
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-12-12/html/reg1-eng.html",
+      "title": "Canada Deposit Insurance Corporation Differential Premiums By-law",
+      "opens": "2026-12-12",
+      "closes": "2027-01-11",
+      "time": "23:59 EST",
+      "deadline": "2027-01-12T04:59:00.000Z",
+      "updated": "2026-12-19T00:16:23.731Z",
+      "sequence": 0
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-11-14/html/reg1-eng.html",
+      "title": "Rules Amending Certain Rules Made Under the Tax Court of Canada Act",
+      "opens": "2026-11-14",
+      "closes": "2027-01-13",
+      "time": "23:59 EST",
+      "deadline": "2027-01-14T04:59:00.000Z",
+      "updated": "2026-12-19T00:16:23.731Z",
+      "sequence": 0
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-10-31/html/reg1-eng.html",
+      "title": "Regulations Amending the Clean Fuel Regulations and the Environmental Violations Administrative Monetary Penalties Regulations",
+      "opens": "2026-10-31",
+      "closes": "2027-01-14",
+      "time": "23:59 EST",
+      "deadline": "2027-01-15T04:59:00.000Z",
+      "updated": "2026-12-19T00:16:23.731Z",
+      "sequence": 0
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-12-19/html/reg1-eng.html",
+      "title": "Regulations Amending the Pari-Mutuel Betting Supervision Regulations",
+      "opens": "2026-12-19",
+      "closes": "2027-01-18",
+      "time": "23:59 EST",
+      "deadline": "2027-01-19T04:59:00.000Z",
+      "updated": "2026-12-19T05:29:51.970Z",
+      "sequence": 0
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-12-19/html/reg3-eng.html",
+      "title": "Guidelines Amending the Federal Child Support Guidelines",
+      "opens": "2026-12-19",
+      "closes": "2027-01-18",
+      "time": "23:59 EST",
+      "deadline": "2027-01-19T04:59:00.000Z",
+      "updated": "2026-12-19T05:29:51.970Z",
+      "sequence": 0
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-07-18/html/reg1-eng.html",
+      "title": "Use of French in Federally Regulated Private Businesses Regulations",
+      "opens": "2026-07-18",
+      "closes": "2027-02-27",
+      "time": "23:59 EST",
+      "deadline": "2027-02-28T04:59:00.000Z",
+      "updated": "2026-12-19T00:16:23.731Z",
+      "sequence": 0
+    }
+  ]
+}

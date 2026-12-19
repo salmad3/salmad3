@@ -1,0 +1,14 @@
+{
+  "name": "overnight-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "refresh": "node tools/update.mjs && npm run build",
+    "test": "node --test tools/*.test.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "parse5": "8.1.1"
+  }
+}
