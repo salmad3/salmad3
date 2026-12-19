@@ -207,7 +207,10 @@ function wires(box, values, focal, sessions) {
   for (let j = 0; j < depth; j++) {
     const q = 1 - j / (depth - 1),
       primary = j === 0
-    const points = values(steps, q).map((p) => t + h * (0.57 + 0.43 * q - 0.57 * p))
+    // Remove platform-specific rounding noise from the unit interval before
+    // projection. SVG coordinates are stored to two decimal places.
+    const normalized = values(steps, q).map((p) => Number(p.toFixed(10)))
+    const points = normalized.map((p) => t + h * (0.57 + 0.43 * q - 0.57 * p))
     let path = '',
       mesh = '',
       drawing = false

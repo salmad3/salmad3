@@ -55,3 +55,13 @@ test('the plots clear the label and value at each layout’s narrowest profile w
     }
   }
 })
+
+test('the same rate changes produce identical paths at different rate levels', () => {
+  const series = (base) => Array.from({ length: 60 }, (_, i) => [i, base, i < 50 ? base : base + 14])
+  for (const w of [220, ...sizes]) {
+    const plot = (base) => rateSummary(series(base), w, false).split('<svg x=')[1]
+    const reference = plot(0)
+    assert.ok(reference)
+    assert.ok(reference === plot(400), 'Rate plot changed at width ' + w)
+  }
+})
