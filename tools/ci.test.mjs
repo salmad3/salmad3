@@ -15,13 +15,13 @@ test('automatic updates use a short conventional commit subject', () => {
 const now = Date.parse('2026-12-19T17:53:00Z')
 function previous({ minutes = 30, conclusion = 'success', step = 'success' } = {}) {
   return (path) => {
-    if (path === 'workflows/refresh.yml/runs?branch=main&status=completed&per_page=1') {
+    if (path === 'workflows/refresh.yml/runs?branch=main&per_page=10') {
       const run_started_at = new Date(now - minutes * 60000).toISOString()
-      return { workflow_runs: [{ id: 42, conclusion, run_started_at }] }
+      return { workflow_runs: [{ id: 42, status: 'completed', conclusion, run_started_at }] }
     }
     assert.equal(path, 'runs/42/jobs')
     const steps = step ? [{ name: completionStep, conclusion: step }] : []
-    return { jobs: [{ steps }] }
+    return { jobs: [{ name: 'update', conclusion, steps }] }
   }
 }
 
@@ -46,4 +46,22 @@ test('failed, partial, skipped and missing runs all allow recovery', () => {
     recentRefresh(() => ({ workflow_runs: [] }), 'main', now),
     null,
   )
+})
+
+test('an in-progress check and a skipped retry never hide or extend a real refresh', () => {
+  const request = previous()
+  function api(path) {
+    if (path === 'runs/43/jobs') return { jobs: [{ name: 'update', conclusion: 'skipped' }] }
+    const response = request(path)
+    if (response.workflow_runs) {
+      const run = response.workflow_runs[0]
+      response.workflow_runs.unshift(
+        { id: 44, status: 'in_progress' },
+        { ...run, id: 43, run_started_at: new Date(now - 60000).toISOString() },
+      )
+    }
+    return response
+  }
+  assert.equal(recentRefresh(api, 'main', now).id, 42)
+  assert.equal(recentRefresh(api, 'main', now + 10 * 60000), null)
 })

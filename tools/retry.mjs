@@ -8,19 +8,25 @@ const windowMs = 40 * 60 * 1000
 export const completionStep = 'Record complete refresh'
 
 export function recentRefresh(api, branch, now = Date.now()) {
-  const query = new URLSearchParams({ branch, status: 'completed', per_page: 1 })
-  const [last] = api('workflows/refresh.yml/runs?' + query).workflow_runs
-  if (!last || last.conclusion !== 'success') return null
-  const started = Date.parse(last.run_started_at)
-  if (!(started <= now && now - started < windowMs)) return null
+  // GitHub's status filter can lag behind the branch history after a run
+  // completes. Filter the recent branch runs here, including after a push.
+  const query = new URLSearchParams({ branch, per_page: 10 })
+  const { workflow_runs: runs } = api('workflows/refresh.yml/runs?' + query)
+  for (const run of runs) {
+    if (run.status !== 'completed') continue
+    const age = now - Date.parse(run.run_started_at)
+    if (run.conclusion !== 'success' || !(age >= 0 && age < windowMs)) return null
 
-  // The retry check can itself succeed without fetching. Require evidence of
-  // a validated refresh with no fallback data and no concurrent branch change.
-  const { jobs } = api('runs/' + last.id + '/jobs')
-  const complete = jobs.some((job) =>
-    job.steps?.some((step) => step.name === completionStep && step.conclusion === 'success'),
-  )
-  return complete ? last : null
+    // A skipped retry never extends the time since the last actual refresh.
+    const { jobs } = api('runs/' + run.id + '/jobs')
+    const update = jobs.find((job) => job.name === 'update')
+    if (update?.conclusion === 'skipped') continue
+    const recorded = update?.steps?.some(
+      (step) => step.name === completionStep && step.conclusion === 'success',
+    )
+    return recorded ? run : null
+  }
+  return null
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
