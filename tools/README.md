@@ -1,16 +1,16 @@
 # Profile charts
 
-The profile combines two [native GitHub disclosures](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections). Click a row or focus it with Tab and press Enter or Space. Each opens a chart or a list of notices with dated attribution at the bottom. Browsers that support grouped disclosures close the other row automatically.
+The profile combines four [native GitHub disclosures](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections). Click a row or focus it with Tab and press Enter or Space. Each opens a chart or a list of notices with dated attribution at the bottom. Browsers that support grouped disclosures close the other row automatically.
 
 ## Automatic updates
 
-[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. The schedule requests a check at 23 minutes past each hour and extra checks at 04:04 and 05:04 UTC to cover local midnight in Ottawa. GitHub can [delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). These are dated snapshots. Opening a profile never queries the data providers.
+[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. The schedule requests a check at 23 minutes past each hour and extra checks at 04:04 and 05:04 UTC to cover local midnight in Ottawa and New York. GitHub can [delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). These are dated snapshots. Opening a profile never queries the data providers.
 
-Each source updates independently. The builder keeps the last verified date if a source fails. It removes deadlines that have already elapsed, even during a Gazette outage. A total outage with no expirations fails the job. The workflow checks the output, stages only the generated section and its files, and skips publication if nothing changed or the branch has moved forward. Changes outside the profile markers are protected. Place personal Markdown above or below the two markers.
+Each source updates independently. The builder keeps the last verified date if a source fails. It removes deadlines that have already elapsed, even during a Gazette or Federal Register outage. A total outage with no expirations fails the job. The workflow checks the output, stages only the generated section and its files, and skips publication if nothing changed or the branch has moved forward. Changes outside the profile markers are protected. Place personal Markdown above or below the two markers.
 
 The source package is configured for salmad3/salmad3. Its calendar and CSV links refer to that public repository. Opening or rebuilding a local copy will never publish changes.
 
-## Reading the rows
+## Canada
 
 **Overnight rate** shows the latest Canadian Overnight Repo Rate Average (CORRA). The copper line passes through all 60 completed trading sessions, with the most recent observation marked at the right. Monotone interpolation between observations preserves their values and prevents extra highs or lows. The lines behind it are progressively smoother versions of the same series. They describe history and have no forecast component.
 
@@ -22,9 +22,23 @@ If fewer than two recent changes are available, the view uses one period. A row 
 
 Follow the title for the official notice and closing time. The full title and precise deadline appear in the link description and the calendar. Right-click or long-press the calendar area on the right to save the .ics file. GitHub may display calendar files as plain text. Copy the Calendar link into a calendar app’s subscription field to follow all open proposals. The official notice governs.
 
+## United States
+
+**Fed funds rate** is the [New York Fed’s effective federal funds rate](https://www.newyorkfed.org/markets/reference-rates/effr). The copper line follows 60 completed sessions. The latest observation can differ from the midpoint of the [FOMC’s target range](https://www.federalreserve.gov/monetarypolicy/openmarket.htm).
+
+The comparison uses the latest two range changes within [120 sessions](../data/effr.csv) and begins on the effective dates. Each window covers up to six sessions and ends before the next range change. Both rows use the same number of sessions. A dot locates the arithmetic mean on the scale between the two bounds. If the observations differ, a line shows their span. The scale extends beyond the target to retain any outlying observations. In-range counts include both endpoints. Daily volume is the mean of the New York Fed’s daily totals in US dollars. These comparisons are calculated for this profile.
+
+If there was one change, only that period appears. During a long hold the two rows compare adjacent six-session windows. Dates open verified FOMC statements when available and otherwise open observations from the New York Fed. Expand the source line for the daily CSV and [New York Fed terms](https://www.newyorkfed.org/privacy/termsofuse).
+
+The Effective Federal Funds Rate (EFFR) is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the EFFR by salmad3, does not sanction or endorse any particular republication, and has no liability for your use.
+
+**Financial rules** covers proposed rules with public comment dates published in the [Federal Register](https://www.govinfo.gov/app/collection/fr) by the Federal Reserve, FDIC, OCC, SEC, CFTC, CFPB and NCUA. The [snapshot](../data/us-docket.json) records the exact API request. The count excludes other agencies, general notices, unpublished proposals and rules without a closing date. Check the official notice for opening conditions, filing instructions and the precise cutoff.
+
+The chart and [calendar](../data/us-docket.ics) cover the full financial list. Longer lists open at the earliest dates. The last disclosure reveals later proposals. Each date is an all-day calendar entry, shown through the closing day in New York. Where an extension can be matched, the revised notice sets the date and the original proposal stays linked from the calendar. Dates on screen use the last successful verification.
+
 ## Build locally
 
-Use Node.js 22 or newer. The build uses the included data. The refresh command queries both official sources and rebuilds the profile. The tests run offline.
+Use Node.js 22 or newer. The build uses the included data. The refresh command queries all four public sources and rebuilds the profile. The tests run offline.
 
 ```sh
 npm ci --ignore-scripts

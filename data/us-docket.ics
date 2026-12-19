@@ -1,0 +1,172 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//Federal Register financial comment dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:U.S. financial rule comment dates
+BEGIN:VEVENT
+UID:fr-2026-21508@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261221
+SUMMARY:NCUA comments due — Conversion to State-Chartered Credit Union
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2
+ 026-21508.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21508.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-21509@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261221
+SUMMARY:NCUA comments due — Nonconforming Investment Special Reserve
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2
+ 026-21509.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21509.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-21512@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261221
+SUMMARY:NCUA comments due — Notification to Members/Shareholders
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2
+ 026-21512.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21512.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-23555@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270119
+SUMMARY:SEC comments due — Executive Compensation Disclosure Reform
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2
+ 026-23555.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2026-23555.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-23669@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270119
+SUMMARY:FDIC comments due — Custodial Deposits: Implementing the 21st Cen
+ tury ROAD to Housing Act
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-11-20/html/2
+ 026-23669.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-11-20/html/2026-23669.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-23951@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270125
+SUMMARY:SEC comments due — Restructuring the Governance and Funding Model
+  of the Consolidated Audit Trail
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-11-24/html/2
+ 026-23951.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-11-24/html/2026-23951.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-22495@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270203
+SUMMARY:FDIC comments due — Large-Bank Deposit Insurance Determination Mo
+ dernization
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-11-30/html/2
+ 026-24242.htm\nOriginal proposal\nhttps://www.govinfo.gov/content/pkg/FR-2
+ 026-11-04/html/2026-22495.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-11-30/html/2026-24242.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-24896@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270208
+SUMMARY:CFTC comments due — Regulation Customer Protection & Identificati
+ on
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-08/html/2
+ 026-24896.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-08/html/2026-24896.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-25395@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270212
+SUMMARY:SEC comments due — Off-Channel Communications Safe Harbor for Inv
+ estment Advisers\, Broker-Dealers\, Security-Based Swap Dealers\, Major Se
+ curity-Based Swap Participants\, Municipal Advisors\, and Nationally Recog
+ nized Statistical Rating Organizations\; Investment Adviser Recordkeeping
+  Rule
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-14/html/2
+ 026-25395.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-14/html/2026-25395.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-25606@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270216
+SUMMARY:SEC comments due — Reporting of Securities Loans
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-16/html/2
+ 026-25606.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-16/html/2026-25606.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-25711@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270216
+SUMMARY:SEC comments due — Broker-Dealer Financial Responsibility Rules a
+ s Applied to Tokenized Securities and Non-Security Crypto Assets
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2
+ 026-25711.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25711.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-25756@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270216
+SUMMARY:SEC comments due — Short Position and Short Activity Reporting
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2
+ 026-25756.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25756.htm
+END:VEVENT
+END:VCALENDAR

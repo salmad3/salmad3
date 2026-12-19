@@ -3,10 +3,27 @@ import { base, saved, read } from './data.mjs'
 import { savedDocket, source } from './docket.mjs'
 import { calendarName } from './singles.mjs'
 import { corra, comparison, announcement, sources } from './editions.mjs'
-import { shortTitle } from './docket-art.mjs'
+import {
+  fedComparison,
+  fedSources,
+  fedAnnouncement,
+  effr,
+  fedNotice,
+  fedTerms,
+  savedFed,
+} from './fed.mjs'
+import { savedUsDocket, calendarName as usCalendarName } from './us-docket.mjs'
+import { financeLabel, shortTitle } from './docket-art.mjs'
 import { benchmark, palette, altText, day, rate, volume, sign } from './draw.mjs'
 import {
   sizes,
+  fedStudy,
+  sourceNote,
+  sourceWidths,
+  referenceLink,
+  sourceExplanation,
+  laterDates,
+  firstGroup,
   rateSummary,
   policySummary,
   study,
@@ -46,18 +63,22 @@ function adaptive(svg) {
   const colors = Object.fromEntries(Object.keys(light).map((k) => [light[k], dark[k]]))
   colors.white = dark.bg
   const rules = new Set()
-  const output = svg.replace(/^[ \t]+$/gm, '').replace(/(fill|stroke|stop-color)="(white|#[\da-f]{6})"/gi, (m, prop, value) => {
-    const color = colors[value.toLowerCase()]
-    if (!color) throw Error('No dark theme equivalent of ' + value)
-    rules.add('[' + m + ']{' + prop + ':' + color + '}')
-    return m
-  })
+  const output = svg
+    .replace(/^[ \t]+$/gm, '')
+    .replace(/(fill|stroke|stop-color)="(white|#[\da-f]{6})"/gi, (m, prop, value) => {
+      const color = colors[value.toLowerCase()]
+      if (!color) throw Error('No dark theme equivalent of ' + value)
+      rules.add('[' + m + ']{' + prop + ':' + color + '}')
+      return m
+    })
   return output.replace(
     '</svg>',
     '<style>@media (prefers-color-scheme: dark){' + [...rules].join('') + '}</style></svg>',
   )
 }
 const stored = new Set()
+// In Chromium, align=middle uses the text baseline. absmiddle aligns the image
+// with the line's visual center, keeping the native GitHub marker level.
 function picture(name, alt, draw, width = '92%', motion = false) {
   const tags = []
   for (const still of motion ? [true, false] : [false])
@@ -84,7 +105,13 @@ function picture(name, alt, draw, width = '92%', motion = false) {
       tags.push(
         query
           ? '<source media="' + query + '" srcset="' + path + '">'
-          : '<img align="middle" width="' + width + '" src="' + path + '" alt="' + escape(alt) + '">',
+          : '<img align="absmiddle" width="' +
+              width +
+              '" src="' +
+              path +
+              '" alt="' +
+              escape(alt) +
+              '">',
       )
     }
   return '<picture>' + tags.join('') + '</picture>'
@@ -143,7 +170,8 @@ const observations = periods.map((e, index) => {
   return link(
     href,
     picture('period-' + e.d, sentence + ' ' + readings, (w) => study(history, w, false, index)),
-    (release ? 'Read the Bank of Canada decision. ' : 'Open Bank of Canada observations. ') + readings,
+    (release ? 'Read the Bank of Canada decision. ' : 'Open Bank of Canada observations. ') +
+      readings,
   )
 })
 const rates = toggle(
@@ -173,7 +201,9 @@ const deadlinesAlt =
   '. ' +
   events.length +
   (events.length === 1 ? ' open consultation. ' : ' open consultations. ') +
-  (events.length ? 'Peaks show where closing dates cluster. The dot marks the first deadline. ' : '') +
+  (events.length
+    ? 'Peaks show where closing dates cluster. The dot marks the first deadline. '
+    : '') +
   (events.length
     ? 'First deadline ' + day(events[0].closes, true) + ' for ' + shortTitle(events[0].title) + '. '
     : '') +
@@ -182,7 +212,12 @@ const proposals = events.map((e, i) => {
   const description = e.title + '. Comments close ' + day(e.closes, true) + ' at ' + e.time + '.'
   // Stable Gazette identifiers keep cached art tied to the correct notice when rows move.
   const noticeId = calendarName(e).slice(0, -4)
-  const panel = picture('notice-' + noticeId, description, (w) => proposal(docket, i, w, false), '75%')
+  const panel = picture(
+    'notice-' + noticeId,
+    description,
+    (w) => proposal(docket, i, w, false),
+    '75%',
+  )
   const icon = picture(
     'closing-' + noticeId,
     'Calendar file for ' +
@@ -228,6 +263,187 @@ const policy = toggle(
     .filter(Boolean)
     .join('\n\n'),
 )
+// U.S. rates use an interval rather than Canada's single policy target.
+function federalFunds(history) {
+  const study = fedComparison(history)
+  const { events, count, summary, label } = study
+  const [date, , value, , , , , , lower, upper] = history.at(-1)
+  const current =
+    'Effective federal funds rate (EFFR) ' +
+    rate(value) +
+    ' on ' +
+    day(date, true) +
+    '. Target range ' +
+    rate(lower) +
+    ' to ' +
+    rate(upper)
+  const caption =
+    current + '. The copper line tracks the last 60 trading sessions. Source — New York Fed.'
+  const header = picture(
+    'us-periods',
+    label +
+      ' date, average effective federal funds rate, target range, sessions in range and average daily volume in US dollars.',
+    (w) => fedStudy(study, w, -1),
+  )
+  const comparisons = events.map((e, i) => {
+    const index = history.findIndex((r) => r[0] === e.d)
+    const rows = history.slice(index, index + count)
+    const avg = rows.reduce((sum, r) => sum + r[2], 0) / count
+    const detail = rows.map((r) => day(r[0]) + ' ' + rate(r[2])).join(', ') + '.'
+    const sentence =
+      label +
+      ' ' +
+      day(e.d, true) +
+      '. Average EFFR ' +
+      rate(+avg.toFixed(1)) +
+      '. Target range ' +
+      rate(e.lower) +
+      ' to ' +
+      rate(e.upper) +
+      '. ' +
+      e.matching +
+      ' of ' +
+      count +
+      ' sessions in range. Average daily volume US$' +
+      (e.meanVol / 1e9).toFixed(2) +
+      ' billion. '
+    const announcement = label === 'Effective' && fedAnnouncement(e.d)
+    return link(
+      announcement || fedSources(rows),
+      picture('us-period-' + e.d, sentence + detail, (w) => fedStudy(study, w, i)),
+      (announcement ? 'Read the FOMC statement. ' : 'Download the New York Fed observations. ') +
+        detail,
+    )
+  })
+  const dateLabel = day(date, true)
+  const referenceLinks = [
+    [effr, 'New York Fed'],
+    [fedSources(history), 'Daily data'],
+    [fedTerms, 'Terms of use'],
+  ]
+    .map(([url, text], i) =>
+      link(
+        url,
+        picture('us-source-' + i, text, (w) => referenceLink(w, i, text), sourceWidths[i] + '%'),
+        text,
+      ),
+    )
+    .join('')
+  const method =
+    'The dot marks the average effective rate over ' +
+    (count === 1 ? 'one session' : count + ' sessions') +
+    ' starting on each date. If the rate varied, the line shows the lowest and highest readings.'
+  const explanation = picture('us-method', method + ' ' + fedNotice, (w) =>
+    sourceExplanation(w, [method, fedNotice]),
+  )
+  const sources =
+    '<details><summary align="center" title="Open the New York Fed data, calculation and terms." aria-label="New York Fed. Data as of ' +
+    dateLabel +
+    '. Open data and terms.">' +
+    picture('us-attribution', 'New York Fed, ' + dateLabel + '. Data and terms.', (w) =>
+      sourceNote(w, dateLabel),
+    ) +
+    '</summary>\n\n' +
+    '<p align="center">&emsp;' +
+    referenceLinks +
+    '<br>\n&emsp;' +
+    explanation +
+    '</p>' +
+    '\n\n</details>'
+  return toggle(
+    summary + '.',
+    current,
+    picture('us-effr', caption, (w) => rateSummary(history, w, false, 'Fed funds rate'), '92%', true),
+    '<p align="center">&emsp;' + [header, ...comparisons].join('<br>\n&emsp;') + '</p>\n\n' + sources,
+    'Effective federal funds rate (EFFR). ' + summary + '.',
+  )
+}
+
+function financialConsultations(docket) {
+  const { events, asOf } = docket
+  const date = day(asOf, true)
+  const scope = 'Proposed rules open for comment at the Fed, FDIC, OCC, SEC, CFTC, CFPB and NCUA.'
+  const label =
+    events.length + ' open financial rule proposal' + (events.length === 1 ? '' : 's') + ' on ' + date
+  const caption =
+    label +
+    '. ' +
+    scope +
+    ' Source — Federal Register.' +
+    (events.length
+      ? ' The dot marks the first deadline on ' +
+        day(events[0].closes, true) +
+        '. Peaks show where comment dates cluster.'
+      : '')
+  const rows = events.map((e, i) => {
+    const file = usCalendarName(e),
+      id = file.slice(0, -4)
+    const description =
+      e.agency +
+      ' — ' +
+      e.title +
+      '. Comments due ' +
+      day(e.closes, true) +
+      '. Check the notice for cutoff times.'
+    const display = picture(
+      'us-notice-' + id,
+      description,
+      (w) => proposal(docket, i, w, false),
+      '75%',
+    )
+    const title =
+      'Save the ' +
+      e.agency +
+      ' comment date for ' +
+      financeLabel(e) +
+      ' on ' +
+      day(e.closes, true) +
+      ' as an all-day calendar file.'
+    const icon = picture('us-closing-' + id, title, (w) => calendarIcon(docket, i, w, false), '17%')
+    return link(e.url, display, description) + link(raw + 'us-deadlines/' + file, icon, title)
+  })
+  const n = firstGroup(events)
+  const group = (list) =>
+    list.length ? '<p align="center">&emsp;' + list.join('<br>\n&emsp;') + '</p>' : ''
+  const rest = events.slice(n)
+  const captionMore =
+    rest.length + (rest.length === 1 ? ' more proposal' : ' more proposals') + ' for public comment.'
+  const more = rest.length
+    ? '<details><summary align="center" aria-label="' +
+      captionMore +
+      '">' +
+      picture('us-later', captionMore, (w) => laterDates(w, rest)) +
+      '</summary>\n\n' +
+      group(rows.slice(n)) +
+      '\n\n</details>'
+    : ''
+  const footerLinks = footer(
+    'us-policy',
+    [docket.source, 'Federal Register', 'Federal Register, ' + date + '. ' + scope],
+    [
+      raw + 'us-docket.ics',
+      'Calendar',
+      'All financial comment dates as a calendar. Consult notices for cutoff times.',
+    ],
+    date,
+  )
+  return toggle(
+    'Open notices and save comment dates.',
+    label,
+    picture(
+      'us-deadlines',
+      caption,
+      (w) => policySummary(docket, w, false, 'Financial rules'),
+      '92%',
+      true,
+    ),
+    [group(rows.slice(0, n)), more, footerLinks].filter(Boolean).join('\n\n'),
+    scope,
+  )
+}
+const usRates = federalFunds(savedFed())
+const usPolicy = financialConsultations(savedUsDocket())
+
 // Only replace the data section. Personal text can be edited freely outside these markers.
 const doc = read('README.md')
 const start = '<!-- profile:start -->',
@@ -244,7 +460,18 @@ const markdown =
   rates +
   '\n\n' +
   policy +
+  '\n\n#### United States\n\n' +
+  usRates +
+  '\n\n' +
+  usPolicy +
   '\n\n' +
   doc.slice(doc.indexOf(end))
 writeFileSync(destination + 'README.md', markdown)
-console.log(markdown.length, 'characters,', stored.size, 'SVGs,', events.length, 'notices')
+console.log(
+  markdown.length,
+  'characters,',
+  stored.size,
+  'SVGs,',
+  events.length + savedUsDocket().events.length,
+  'notices',
+)

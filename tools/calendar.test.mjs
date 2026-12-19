@@ -89,3 +89,15 @@ test('Reject invalid dates, ambiguous timestamps, unsafe URLs and invalid sequen
   ])
     assert.throws(() => calendar([{ ...sample, ...patch }]))
 })
+
+import { fold } from './calendar.mjs'
+test('a space at a fold stays with the following word without losing bytes', () => {
+  for (const word of ['bond', 'épargne', '🟠']) {
+    const subject = 'x'.repeat(74) + ' ' + word
+    const encoded = fold(subject)
+    assert.equal(encoded.replaceAll('\r\n ', ''), subject)
+    assert.ok(
+      encoded.split('\r\n').every((part) => Buffer.byteLength(part) <= 75 && !part.endsWith(' ')),
+    )
+  }
+})

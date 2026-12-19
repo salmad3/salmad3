@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//Federal Register financial comment dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:U.S. financial rule comment dates
+BEGIN:VEVENT
+UID:fr-2026-25756@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270216
+SUMMARY:SEC comments due — Short Position and Short Activity Reporting
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2
+ 026-25756.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25756.htm
+END:VEVENT
+END:VCALENDAR

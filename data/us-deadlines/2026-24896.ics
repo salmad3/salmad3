@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//Federal Register financial comment dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:U.S. financial rule comment dates
+BEGIN:VEVENT
+UID:fr-2026-24896@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270208
+SUMMARY:CFTC comments due — Regulation Customer Protection & Identificati
+ on
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-08/html/2
+ 026-24896.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-08/html/2026-24896.htm
+END:VEVENT
+END:VCALENDAR

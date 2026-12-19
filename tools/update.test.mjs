@@ -8,6 +8,11 @@ import { stageGenerated } from './stage.mjs'
 import { refreshSources } from './update.mjs'
 import { calendar } from './calendar.mjs'
 import { calendarName, syncCalendars } from './singles.mjs'
+import {
+  snapshot as usSnapshot,
+  calendar as usCalendar,
+  syncCalendars as syncUS,
+} from './us-docket.mjs'
 
 const proposal = (slug) => ({
   url: 'https://gazette.gc.ca/rp-pr/p1/2026/2026-11-14/html/' + slug + '-eng.html',
@@ -18,40 +23,79 @@ const proposal = (slug) => ({
   sequence: 0,
 })
 const original = { asOf: '2026-12-19', events: [proposal('reg1')] }
-const rates = [['2026-12-17', 275, 275]]
+function usProposal(id) {
+  return usSnapshot(
+    [
+      {
+        document_number: id,
+        type: 'Proposed Rule',
+        title: 'Test proposal ' + id,
+        publication_date: '2026-12-16',
+        comments_close_on: '2026-12-21',
+        agencies: [{ slug: 'securities-and-exchange-commission' }],
+        regulation_id_numbers: [],
+        citation: '91 FR 12345',
+        pdf_url: 'https://www.govinfo.gov/content/pkg/FR-2026-12-16/pdf/' + id + '.pdf',
+      },
+    ],
+    new Date('2026-12-19T12:00:00Z'),
+  )
+}
+const prior = {
+  rows: [['2026-12-17', 275, 275]],
+  data: original,
+  fedRows: [['2026-12-17', 412.5, 414]],
+  usData: usProposal('2026-12345'),
+}
 const fail = async () => {
   throw Error('Offline')
 }
+const offline = { rates: fail, notices: fail, fedRates: fail, usNotices: fail }
 
-test('each successful source updates independently of a failed one', async () => {
-  const now = new Date('2026-12-20T16:00:00Z')
-  const newRates = [['2026-12-18', 275, 275]]
-  const newDocket = { ...original, asOf: '2026-12-20' }
-  const first = await refreshSources(rates, original, { rates: fail, notices: async () => newDocket, now })
-  assert.equal(first.rows, rates)
-  assert.equal(first.data, newDocket)
-  assert.equal(first.warnings.length, 1)
-  const second = await refreshSources(rates, original, { rates: async () => newRates, notices: fail, now })
-  assert.equal(second.rows, newRates)
-  assert.equal(second.data, original)
-  assert.equal(second.warnings.length, 1)
+test('every combination of available sources updates only those sources', async () => {
+  const refreshed = {
+    rows: [['2026-12-18', 275, 274]],
+    data: { ...original, asOf: '2026-12-20' },
+    fedRows: [['2026-12-18', 412.5, 413]],
+    usData: usProposal('2026-12346'),
+  }
+  const sources = [
+    ['rates', 'rows'],
+    ['notices', 'data'],
+    ['fedRates', 'fedRows'],
+    ['usNotices', 'usData'],
+  ]
+  for (let mask = 1; mask < 16; mask++) {
+    const methods = { ...offline, now: new Date('2026-12-20T16:00:00Z') }
+    const expected = { ...prior }
+    let failures = sources.length
+    for (const [i, [method, field]] of sources.entries()) {
+      if (!(mask & (1 << i))) continue
+      methods[method] = async () => refreshed[field]
+      expected[field] = refreshed[field]
+      failures--
+    }
+    const { warnings, ...actual } = await refreshSources(prior, methods)
+    assert.deepEqual(actual, expected)
+    assert.equal(warnings.length, failures)
+  }
 })
 
-test('a full outage surfaces an error unless a verified deadline must be removed', async () => {
-  const offline = { rates: fail, notices: fail }
-  await assert.rejects(
-    refreshSources(rates, original, {
-      ...offline,
-      now: new Date('2026-12-24T04:58:59Z'),
-    }),
-    /Neither public source/,
-  )
-  const result = await refreshSources(rates, original, {
-    ...offline,
-    now: new Date(original.events[0].deadline),
-  })
-  assert.equal(result.warnings.length, 2)
-  assert.equal(result.rows, rates)
+test('a total outage can still retire U.S. calendar days and Canadian cutoff times', async () => {
+  const run = (snapshot, timestamp) =>
+    refreshSources(snapshot, { ...offline, now: new Date(timestamp) })
+  await assert.rejects(run(prior, '2026-12-22T04:59:59Z'), /No public source/)
+  const first = await run(prior, '2026-12-22T05:00:00Z')
+  assert.equal(first.warnings.length, 4)
+  assert.equal(first.usData.asOf, prior.usData.asOf)
+  assert.equal(first.usData.expiredOffline, true)
+  assert.deepEqual(first.usData.events, [])
+  assert.equal(first.data, original)
+  await assert.rejects(run(first, '2026-12-24T04:58:59Z'), /No public source/)
+  const result = await run(first, original.events[0].deadline)
+  assert.equal(result.warnings.length, 4)
+  assert.equal(result.rows, prior.rows)
+  assert.equal(result.fedRows, prior.fedRows)
   assert.equal(result.data.asOf, original.asOf)
   assert.equal(result.data.expiredOffline, true)
   assert.deepEqual(result.data.events, [])
@@ -93,6 +137,11 @@ function fixture(t) {
     write('data/docket.ics', calendar(data.events))
     syncCalendars(data.events, join(root, 'data/deadlines'))
   }
+  const usDocket = (data) => {
+    write('data/us-docket.json', JSON.stringify(data))
+    write('data/us-docket.ics', usCalendar(data.events))
+    syncUS(data.events, join(root, 'data/us-deadlines'))
+  }
   mkdirSync(join(root, 'assets'))
   mkdirSync(join(root, 'data'))
   for (const path of [
@@ -102,16 +151,19 @@ function fixture(t) {
     'data/overnight.csv',
     'data/overnight-20.csv',
     'data/overnight-60.csv',
+    'data/effr.csv',
+    'data/effr-60.csv',
   ])
     write(path, 'same\n')
   profile('old')
   docket(original)
+  usDocket(prior.usData)
   git('init', '-q')
   git('add', '.')
   git('commit', '-qm', 'Initial snapshot')
   const staged = () =>
     git('diff', '--cached', '--name-status', '--no-renames').trim().split('\n').filter(Boolean)
-  return { root, write, git, staged, profile, docket }
+  return { root, write, git, staged, profile, docket, usDocket }
 }
 
 test('an unchanged refresh stages nothing, including unrelated working files', (t) => {
@@ -119,6 +171,7 @@ test('an unchanged refresh stages nothing, including unrelated working files', (
   f.write('assets/personal.svg', 'edited')
   f.write('assets/other.svg', 'untracked')
   f.write('data/deadlines/personal.ics', 'unrelated')
+  f.write('data/us-deadlines/personal.ics', 'unrelated')
   stageGenerated(f.root)
   assert.deepEqual(f.staged(), [])
 })
@@ -148,6 +201,29 @@ test('a proposal rollover stages its new graphic and calendar and retires the pr
     ].sort(),
   )
   f.git('commit', '-qm', 'Rollover')
+  stageGenerated(f.root)
+  assert.deepEqual(f.staged(), [])
+})
+
+test('U.S. source updates stage no unrelated files or Canadian data', (t) => {
+  const f = fixture(t)
+  f.write('data/effr.csv', 'updated')
+  f.write('data/effr-60.csv', 'updated')
+  f.write('data/us-deadlines/personal.ics', 'unrelated')
+  f.usDocket(usProposal('2026-12346'))
+  stageGenerated(f.root)
+  assert.deepEqual(
+    f.staged().sort(),
+    [
+      'M\tdata/effr.csv',
+      'M\tdata/effr-60.csv',
+      'M\tdata/us-docket.json',
+      'M\tdata/us-docket.ics',
+      'D\tdata/us-deadlines/2026-12345.ics',
+      'A\tdata/us-deadlines/2026-12346.ics',
+    ].sort(),
+  )
+  f.git('commit', '-qm', 'U.S. rollover')
   stageGenerated(f.root)
   assert.deepEqual(f.staged(), [])
 })

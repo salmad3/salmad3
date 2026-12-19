@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//Federal Register financial comment dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:U.S. financial rule comment dates
+BEGIN:VEVENT
+UID:fr-2026-23951@salmad3.github.io
+DTSTAMP:20261219T123514Z
+LAST-MODIFIED:20261219T123514Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270125
+SUMMARY:SEC comments due — Restructuring the Governance and Funding Model
+  of the Consolidated Audit Trail
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-11-24/html/2
+ 026-23951.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-11-24/html/2026-23951.htm
+END:VEVENT
+END:VCALENDAR

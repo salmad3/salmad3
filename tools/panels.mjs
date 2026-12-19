@@ -1,5 +1,5 @@
 import { day, rate, sign, volume, surface } from './draw.mjs'
-import { shortTitle, remaining, fit } from './docket-art.mjs'
+import { shortTitle, remaining, fit, financeLabel } from './docket-art.mjs'
 import { comparison } from './editions.mjs'
 
 // Drawing units are CSS pixels at a representative width for each layout.
@@ -71,13 +71,13 @@ function row(w, dark, label, number, unit) {
   const tiny = w === 270,
     small = w < 450,
     big = w === 738
-  const h = tiny ? 51 : small ? 56 : big ? 80 : 68
+  const h = tiny ? 45 : small ? 49 : big ? 60 : 55
   const s = surface(w, h, dark, 2, true)
   const left = tiny ? 104 : small ? 119 : big ? 161 : w === 565 ? 144 : 125
   const right = w - (tiny ? 65 : small ? 81 : big ? 126 : w === 565 ? 111 : 95)
   const a = tiny ? 14.8 : small ? 15.5 : big ? 18 : 16.2
   const b = tiny ? 18 : small ? 19.8 : big ? 26.5 : 22
-  const cy = h * 0.466
+  const cy = h / 2 - 1
   const {
     type,
     colors: { ink },
@@ -106,7 +106,7 @@ function row(w, dark, label, number, unit) {
     -0.04 * b,
     w - right - tail - pad - 9,
   )
-  return { s, w, left, right, t: small ? 7 : 8, b: h - (small ? 9 : 10) }
+  return { s, w, left, right, t: small ? 6 : 5, b: h - (small ? 7 : 6) }
 }
 function smooth(data, t, sigma) {
   let sum = 0,
@@ -209,7 +209,13 @@ function wires(box, values, focal, sessions) {
     const stroke = 'fill="none" stroke-linejoin="round" stroke-linecap="round"'
     if (mesh)
       layer +=
-        '<path ' + stroke + ' d="' + mesh + '" stroke="' + ink + '" stroke-width=".69" opacity=".19"/>'
+        '<path ' +
+        stroke +
+        ' d="' +
+        mesh +
+        '" stroke="' +
+        ink +
+        '" stroke-width=".69" opacity=".19"/>'
     if (path) {
       const style = ' d="' + path + '" ' + stroke + ' stroke-width="' + weight + '"'
       if (primary) edge += '<path ' + style + ' stroke="' + axis + '" opacity=".53"/>'
@@ -247,9 +253,9 @@ function wires(box, values, focal, sessions) {
   return image(s, layer + edge + marker)
 }
 
-export function rateSummary(history, w, dark) {
+export function rateSummary(history, w, dark, label = 'Overnight rate') {
   const series = history.slice(-60).map((r) => r[2])
-  const box = row(w, dark, 'Overnight rate', rate(series.at(-1)).slice(0, -1), '%')
+  const box = row(w, dark, label, rate(series.at(-1)).slice(0, -1), '%')
   const low = Math.min(...series),
     range = Math.max(1, Math.max(...series) - low)
   return wires(
@@ -267,9 +273,9 @@ export function rateSummary(history, w, dark) {
   )
 }
 
-export function policySummary(docket, w, dark) {
+export function policySummary(docket, w, dark, label = 'Consultations') {
   const { events, asOf } = docket
-  const box = row(w, dark, 'Consultations', String(events.length), 'open')
+  const box = row(w, dark, label, String(events.length), 'open')
   const closes = events.map((e) => remaining(e, asOf))
   const to = Math.max(14, ...closes),
     edge = 5
@@ -344,7 +350,7 @@ export function study(history, w, dark, index = 0) {
     -0.15,
     small ? left - 20 : 62,
   )
-  arrow(s, len + 12, (small ? y - 9 : y) - 4, muted)
+  arrow(s, len + 12, (small ? y - 9 : y) - 0.34 * font, muted)
   type(
     rate(e.t),
     small ? 1 : xTarget,
@@ -385,6 +391,131 @@ export function study(history, w, dark, index = 0) {
   }
   return image(s)
 }
+// A target range has two boundaries. Map the observed mean to its true
+// position between them, retaining space outside the band for excursions.
+export function fedStudy(study, width, index) {
+  const { events, label, count } = study
+  const header = index < 0,
+    big = width > 650,
+    small = width < 450,
+    tiny = width === 270
+  const height = header ? 29 : small ? 60 : big ? 55 : 54
+  const s = surface(width, height, false, 2, true)
+  const {
+    type,
+    line,
+    circle,
+    colors: { axis, ink, muted, grid, border, accent, bg },
+  } = s
+  const center = height / 2
+  const font = big ? 15.6 : tiny ? 13.1 : 14.5
+  const xAvg = big ? 170 : width > 500 ? 135 : 119
+  const xMatch = width - (small ? 2 : big ? 146 : width > 500 ? 114 : 91)
+  const left = small ? (tiny ? 70 : 86) : xAvg + (big ? 31 : 18)
+  const right = xMatch - (tiny ? 58 : small ? 70 : big ? 94 : width > 500 ? 76 : 66)
+  if (header) {
+    const size = big ? 13.8 : tiny ? 11.75 : 12.8
+    type(small ? 'Avg. EFFR' : label, 1, 19, size, 'book', muted)
+    if (!small) type('Avg. EFFR', xAvg, 19, size, 'book', muted, 'right')
+    type('Target range', (left + right) / 2, 19, size, 'book', muted, 'center', -0.12, right - left)
+    type('In range', xMatch, 19, size, 'book', muted, 'right')
+    if (!small)
+      type(big ? 'Avg. daily volume' : 'Avg. vol.', width - 2, 19, size, 'book', muted, 'right')
+    return image(s)
+  }
+  const e = events[index]
+  const recent = index === events.length - 1
+  const color = recent ? accent : axis
+  const readings = e.spreads.map((v) => v + e.t)
+  const avg = readings.reduce((a, b) => a + b, 0) / readings.length
+  const y = center + font * 0.35
+  line(0, 0.6, width, 0.6, grid)
+  const labelY = small ? y - 9 : y
+  const len = type(day(e.d), 1, labelY, font, 'sans', ink, 'left', -0.15, small ? left - 20 : 62)
+  arrow(s, len + 12, labelY - 0.34 * font, muted)
+  type(
+    rate(+avg.toFixed(1)),
+    small ? 1 : xAvg,
+    small ? y + 10 : y,
+    small ? font - 1 : font,
+    'book',
+    ink,
+    small ? 'left' : 'right',
+    -0.16,
+    small ? left - 5 : xAvg - 63,
+  )
+  type(
+    e.matching + ' of ' + count,
+    xMatch,
+    y,
+    font,
+    'book',
+    e.matching === count ? accent : ink,
+    'right',
+    -0.16,
+    small ? width - right - 8 : 60,
+  )
+  if (!small)
+    type(
+      'US$' + (e.meanVol / 1e9).toFixed(2) + 'B',
+      width - 2,
+      y,
+      font,
+      'book',
+      ink,
+      'right',
+      -0.15,
+      width - xMatch - 10,
+    )
+  const stack = width <= 460
+  const lab = stack ? 12.5 : big ? 14.8 : 13.6
+  const l = left + (stack ? 4 : big ? 59 : 53),
+    r = right - (stack ? 4 : big ? 59 : 53)
+  const cy = stack ? center - 7 : center
+  const a = Math.min(e.lower, ...readings),
+    b = Math.max(e.upper, ...readings)
+  const X = (v) => (a === b ? (l + r) / 2 : l + ((v - a) * (r - l)) / (b - a))
+  const lo = X(e.lower),
+    hi = X(e.upper)
+  line(l, cy, r, cy, grid, 1)
+  if (hi > lo) {
+    line(lo, cy, hi, cy, border, 1.6)
+    for (let j = 0; j <= 10; j++) {
+      const x = lo + ((hi - lo) * j) / 10
+      const d = j % 10 === 0 ? 5 : j === 5 ? 4 : 2.4
+      line(x, cy - d, x, cy + d, j % 5 === 0 ? muted : border, 1)
+    }
+  }
+  const min = X(Math.min(...readings)),
+    max = X(Math.max(...readings))
+  line(min, cy, max, cy, color, 2.6)
+  circle(X(avg), cy, 4.4, bg)
+  circle(X(avg), cy, 3.25, recent ? color : bg, color, 1.45)
+  type(
+    rate(e.lower),
+    stack ? left : l - 9,
+    stack ? y + 10 : y,
+    lab,
+    'book',
+    axis,
+    stack ? 'left' : 'right',
+    -0.16,
+    stack ? (right - left) / 2 - 2 : l - 9 - left,
+  )
+  type(
+    rate(e.upper),
+    stack ? right : r + 9,
+    stack ? y + 10 : y,
+    lab,
+    'book',
+    axis,
+    stack ? 'right' : 'left',
+    -0.16,
+    stack ? (right - left) / 2 - 2 : right - r - 9,
+  )
+  return image(s)
+}
+
 function arrow(s, x, y, color) {
   s.line(x - 3.5, y + 3.5, x + 3.5, y - 3.5, color, 1.05)
   s.line(x - 3, y - 3.5, x + 4, y - 3.5, color, 1.05)
@@ -403,7 +534,7 @@ export function proposalLabels(s, docket, small, width, font) {
   if (cache.has(key)) return cache.get(key)
   const trim = (t) => fit(s, t, width * 1.115, font, 'regular')
   const titles = docket.events.map((e) =>
-    (small ? compactTitle(e.title) : shortTitle(e.title))
+    (e.agency ? financeLabel(e, small) : small ? compactTitle(e.title) : shortTitle(e.title))
       .replace(/^(?:Rules|Regulations|Guidelines) Amending (?:the )?/i, '')
       .replace(/^Certain Regulations Made Under the /i, ''),
   )
@@ -446,7 +577,7 @@ function deadlineCell(docket, index, width, dark, end) {
     tiny = width === 270,
     compact = width < 450
   const w = (width * (end ? 17 : 75)) / 92,
-    h = tiny ? 45 : big ? 40 : 42
+    h = e.agency ? (tiny ? 42 : big ? 35 : 38) : tiny ? 45 : big ? 40 : 42
   const s = surface(w, h, dark, 2, true)
   const d = remaining(e, asOf)
   const {
@@ -473,13 +604,29 @@ export function proposal(docket, index, width, dark) {
   } = s
   const font = big ? 15.7 : tiny ? 14.45 : 15
   const dateW = tiny ? 57 : big ? 83 : 68
-  const L = big ? 348 : compact ? 255 : width > 500 ? 294 : 252
+  const agency = e.agency
+  const L = (big ? 348 : compact ? 255 : width > 500 ? 294 : 252) + (agency ? (big ? 71 : 43) : 0)
+  const start = dateW + (agency ? (big ? 66 : tiny ? 0 : 49) : 0)
   const R = w - 6,
     useRail = !compact && R - L >= 75
   const titleEnd = useRail ? L - 20 : w - 2
-  const text = proposalLabels(s, docket, compact, titleEnd - dateW, font)[index]
+  const text = proposalLabels(s, docket, compact || (agency && width < 650), titleEnd - start, font)[
+    index
+  ]
   type(day(e.closes), 1, mid + 5, font - 0.25, 'sans', color, 'left', -0.19, dateW - 9)
-  type(text, dateW, mid + 5, font, 'regular', ink, 'left', -0.22, titleEnd - dateW)
+  if (agency && !tiny)
+    type(
+      agency.includes('/') ? 'Joint' : agency,
+      dateW,
+      mid + 4.4,
+      big ? 13.1 : 12.0,
+      'book',
+      muted,
+      'left',
+      0.04,
+      start - dateW - 7,
+    )
+  type(text, start, mid + 5, font, 'regular', ink, 'left', -0.22, titleEnd - start)
   if (useRail) {
     const n = Math.max(1, remaining(docket.events.at(-1), docket.asOf))
     const stop = L + (d * (R - L)) / n
@@ -558,13 +705,142 @@ export function action(width, right, label, description) {
     w - 18,
   )
   const X = right ? w - 6 : len + 12,
-    Y = y - 5
+    Y = y - 0.34 * size
   line(X - 3.5, Y + 3.5, X + 3.5, Y - 3.5, axis, 1.12)
   line(X - 3, Y - 3.5, X + 4, Y - 3.5, axis, 1.12)
   line(X + 3.5, Y - 3.5, X + 3.5, Y + 3, axis, 1.12)
   if (!right) {
     const dx = tiny ? 1 : X + 19
     type(description, dx, tiny ? 36 : y, size - 0.5, 'regular', muted, 'left', -0.09, w - dx - 1)
+  }
+  return image(s)
+}
+
+// The source line is itself a native disclosure. Keep the terms, source
+// definition and original observations available together at every width.
+export function sourceNote(w, date) {
+  const s = surface(w, 39, false, 2, true)
+  const {
+    type,
+    line,
+    colors: { axis, grid, muted },
+  } = s
+  const size = w > 650 ? 14 : w === 270 ? 12.7 : 13.5
+  const y = 39 / 2 - 1 + 0.35 * size
+  line(0, 0.65, w, 0.65, grid)
+  const len = type('New York Fed', 1, y, size, 'book', axis, 'left', -0.08)
+  type(date, len + (w === 270 ? 11 : 17), y, size - 0.5, 'regular', muted, 'left', -0.09)
+  type(w === 270 ? 'Data & terms' : 'Data and terms', w - 2, y, size, 'book', axis, 'right', -0.08)
+  return image(s)
+}
+
+// Avoid splitting a month or a day when the list will fit after a small adjustment.
+export function firstGroup(events) {
+  if (events.length <= 8) return events.length
+  const choices = [6, 5, 7, 4, 8]
+  for (const n of [7, 10])
+    for (const i of choices)
+      if (events[i].closes.slice(0, n) !== events[i - 1].closes.slice(0, n)) return i
+  return 6
+}
+export function laterDates(w, events) {
+  const tiny = w === 270,
+    big = w > 650
+  const s = surface(w, tiny ? 40 : 35, false, 2, true)
+  const {
+    type,
+    line,
+    colors: { axis, grid },
+  } = s
+  const size = big ? 14 : tiny ? 13 : 13.5
+  const y = (tiny ? 40 : 35) / 2 - 1 + 0.35 * size
+  line(0, 0.6, w, 0.6, grid)
+  const first = events[0].closes,
+    last = events.at(-1).closes
+  const from = first.slice(0, 7) === last.slice(0, 7) ? Number(first.slice(-2)) : day(first)
+  const range = first === last ? day(last) : from + '–' + day(last)
+  type(
+    events.length + (events.length === 1 ? ' more proposal' : ' more proposals'),
+    1,
+    y,
+    size,
+    'book',
+    axis,
+    'left',
+    -0.08,
+    w * 0.55,
+  )
+  type(range, w - 2, y, size, 'book', axis, 'right', -0.08, w * 0.42)
+  return image(s)
+}
+
+// Each source is a real anchor on GitHub. The three adjacent pictures use
+// the same 92% span and the same inset as the disclosure above them.
+export const sourceWidths = [34, 27, 31]
+export function referenceLink(width, i, label) {
+  const w = (width * sourceWidths[i]) / 92
+  const s = surface(w, 37, false, 2, true)
+  const { axis } = s.colors
+  const size = width <= 270 ? 12.15 : width > 650 ? 14.5 : 14
+  const text = label
+  const y = 18 + 0.35 * size
+  const x = i === 0 ? 1 : i === 1 ? w / 2 - 8 : w - 17
+  const length = s.type(
+    text,
+    x,
+    y,
+    size,
+    'book',
+    axis,
+    i === 0 ? 'left' : i === 1 ? 'center' : 'right',
+    -0.1,
+    w - 21,
+  )
+  arrow(s, x + length * (1 - i / 2) + 11, y - size * 0.33, axis)
+  return image(s)
+}
+
+// GitHub removes custom margins from markup, so wrap the explanation in the
+// same coordinate space as its summary. Keep the full text in the alt attribute.
+export function sourceExplanation(w, paragraphs) {
+  const font = w === 270 ? 13.3 : w > 650 ? 14.2 : 13.7
+  const leading = font * 1.43
+  const measure = surface(w, 30, false, 2, true).ctx
+  measure.font = font + 'px OVregular'
+  const wrapped = paragraphs.map((text) => {
+    const lines = []
+    let line = ''
+    for (const word of text.split(/\s+/)) {
+      const candidate = line ? line + ' ' + word : word
+      if (line && measure.measureText(candidate).width > w - 7) {
+        lines.push(line)
+        line = word
+      } else line = candidate
+    }
+    if (line) lines.push(line)
+    if (lines.length > 1) {
+      const i = lines.length - 1
+      const words = lines[i - 1].split(' ')
+      while (words.length > 1 && measure.measureText(lines[i]).width < w * 0.34) {
+        const next = words.at(-1) + ' ' + lines[i]
+        if (measure.measureText(next).width > w - 7) break
+        lines[i] = next
+        words.pop()
+      }
+      lines[i - 1] = words.join(' ')
+    }
+    return lines
+  })
+  const gap = leading * 0.55
+  const height = Math.ceil(wrapped.flat().length * leading + (wrapped.length - 1) * gap + 7)
+  const s = surface(w, height, false, 2, true)
+  let y = font + 2
+  for (const [index, lines] of wrapped.entries()) {
+    for (const line of lines) {
+      s.type(line, 1, y, font, 'regular', index ? s.colors.muted : s.colors.axis, 'left', 0, w - 3)
+      y += leading
+    }
+    y += gap
   }
   return image(s)
 }

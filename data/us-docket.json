@@ -1,0 +1,211 @@
+{
+  "source": "https://www.govinfo.gov/app/collection/fr",
+  "api": "https://www.federalregister.gov/api/v1/documents.json?per_page=250&conditions%5Btype%5D%5B%5D=PRORULE&conditions%5Bpublication_date%5D%5Blte%5D=2026-12-19&conditions%5Bcomment_date%5D%5Bgte%5D=2026-12-19&conditions%5Bagencies%5D%5B%5D=federal-reserve-system&conditions%5Bagencies%5D%5B%5D=federal-deposit-insurance-corporation&conditions%5Bagencies%5D%5B%5D=comptroller-of-the-currency&conditions%5Bagencies%5D%5B%5D=securities-and-exchange-commission&conditions%5Bagencies%5D%5B%5D=commodity-futures-trading-commission&conditions%5Bagencies%5D%5B%5D=consumer-financial-protection-bureau&conditions%5Bagencies%5D%5B%5D=national-credit-union-administration&fields%5B%5D=title&fields%5B%5D=type&fields%5B%5D=action&fields%5B%5D=document_number&fields%5B%5D=publication_date&fields%5B%5D=comments_close_on&fields%5B%5D=pdf_url&fields%5B%5D=agencies&fields%5B%5D=dates&fields%5B%5D=citation&fields%5B%5D=regulation_id_numbers",
+  "asOf": "2026-12-19",
+  "events": [
+    {
+      "id": "2026-21508",
+      "agency": "NCUA",
+      "title": "Conversion to State-Chartered Credit Union",
+      "opens": "2026-10-21",
+      "closes": "2026-12-21",
+      "citation": "91 FR 66534",
+      "rins": [
+        "3133-AG26"
+      ],
+      "noticeId": "2026-21508",
+      "published": "2026-10-21",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21508.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21508.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-21509",
+      "agency": "NCUA",
+      "title": "Nonconforming Investment Special Reserve",
+      "opens": "2026-10-21",
+      "closes": "2026-12-21",
+      "citation": "91 FR 66532",
+      "rins": [
+        "3133-AG21"
+      ],
+      "noticeId": "2026-21509",
+      "published": "2026-10-21",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21509.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21509.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-21512",
+      "agency": "NCUA",
+      "title": "Notification to Members/Shareholders",
+      "opens": "2026-10-21",
+      "closes": "2026-12-21",
+      "citation": "91 FR 66537",
+      "rins": [
+        "3133-AG24"
+      ],
+      "noticeId": "2026-21512",
+      "published": "2026-10-21",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21512.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21512.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-23555",
+      "agency": "SEC",
+      "title": "Executive Compensation Disclosure Reform",
+      "opens": "2026-11-19",
+      "closes": "2027-01-19",
+      "citation": "91 FR 75002",
+      "rins": [
+        "3235-AN60"
+      ],
+      "noticeId": "2026-23555",
+      "published": "2026-11-19",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2026-23555.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2026-23555.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-23669",
+      "agency": "FDIC",
+      "title": "Custodial Deposits: Implementing the 21st Century ROAD to Housing Act",
+      "opens": "2026-11-20",
+      "closes": "2027-01-19",
+      "citation": "91 FR 75234",
+      "rins": [
+        "3064-AG38"
+      ],
+      "noticeId": "2026-23669",
+      "published": "2026-11-20",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-11-20/html/2026-23669.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-20/html/2026-23669.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-23951",
+      "agency": "SEC",
+      "title": "Restructuring the Governance and Funding Model of the Consolidated Audit Trail",
+      "opens": "2026-11-24",
+      "closes": "2027-01-25",
+      "citation": "91 FR 76034",
+      "rins": [
+        "3235-AN54"
+      ],
+      "noticeId": "2026-23951",
+      "published": "2026-11-24",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-11-24/html/2026-23951.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-24/html/2026-23951.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-22495",
+      "agency": "FDIC",
+      "title": "Large-Bank Deposit Insurance Determination Modernization",
+      "opens": "2026-11-04",
+      "closes": "2027-02-03",
+      "citation": "91 FR 69642",
+      "rins": [
+        "3064-AG35"
+      ],
+      "noticeId": "2026-24242",
+      "published": "2026-11-30",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-11-04/html/2026-22495.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-30/html/2026-24242.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-24896",
+      "agency": "CFTC",
+      "title": "Regulation Customer Protection & Identification",
+      "opens": "2026-12-08",
+      "closes": "2027-02-08",
+      "citation": "91 FR 80284",
+      "rins": [
+        "3038-AF84"
+      ],
+      "noticeId": "2026-24896",
+      "published": "2026-12-08",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-08/html/2026-24896.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-08/html/2026-24896.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-25395",
+      "agency": "SEC",
+      "title": "Off-Channel Communications Safe Harbor for Investment Advisers, Broker-Dealers, Security-Based Swap Dealers, Major Security-Based Swap Participants, Municipal Advisors, and Nationally Recognized Statistical Rating Organizations; Investment Adviser Recordkeeping Rule",
+      "opens": "2026-12-14",
+      "closes": "2027-02-12",
+      "citation": "91 FR 82466",
+      "rins": [
+        "3235-AN66"
+      ],
+      "noticeId": "2026-25395",
+      "published": "2026-12-14",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-14/html/2026-25395.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-14/html/2026-25395.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-25606",
+      "agency": "SEC",
+      "title": "Reporting of Securities Loans",
+      "opens": "2026-12-16",
+      "closes": "2027-02-16",
+      "citation": "91 FR 83094",
+      "rins": [
+        "3235-AN73"
+      ],
+      "noticeId": "2026-25606",
+      "published": "2026-12-16",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-16/html/2026-25606.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-16/html/2026-25606.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-25711",
+      "agency": "SEC",
+      "title": "Broker-Dealer Financial Responsibility Rules as Applied to Tokenized Securities and Non-Security Crypto Assets",
+      "opens": "2026-12-17",
+      "closes": "2027-02-16",
+      "citation": "91 FR 83412",
+      "rins": [
+        "3235-AN48"
+      ],
+      "noticeId": "2026-25711",
+      "published": "2026-12-17",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25711.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25711.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    },
+    {
+      "id": "2026-25756",
+      "agency": "SEC",
+      "title": "Short Position and Short Activity Reporting",
+      "opens": "2026-12-17",
+      "closes": "2027-02-16",
+      "citation": "91 FR 83638",
+      "rins": [
+        "3235-AN72"
+      ],
+      "noticeId": "2026-25756",
+      "published": "2026-12-17",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25756.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25756.htm",
+      "updated": "2026-12-19T12:35:14.440Z",
+      "sequence": 0
+    }
+  ]
+}

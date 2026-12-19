@@ -3,13 +3,17 @@
 const name = 'Canada Gazette consultation deadlines'
 const encoder = new TextEncoder()
 
-function fold(line) {
+export function fold(line) {
   // A continuation begins with one space, which counts toward its 75 octets.
   let result = '',
     bytes = 0
-  for (const char of line) {
+  const chars = Array.from(line)
+  for (const [index, char] of chars.entries()) {
     const size = char.length === 1 && char < '\x80' ? 1 : encoder.encode(char).length
-    if (bytes + size > 75) {
+    // Keep a boundary space with the word it precedes. Some readers trim
+    // spaces before unfolding. Count the continuation marker separately.
+    const following = char === ' ' && chars[index + 1] ? encoder.encode(chars[index + 1]).length : 0
+    if (bytes + size + following > 75) {
       result += '\r\n '
       bytes = 1
     }
@@ -48,7 +52,12 @@ function source(raw) {
     throw new TypeError('Invalid consultation URL')
   }
   const url = new URL(raw)
-  if (url.username || url.password || url.port || !/(^|\.)(gazette\.gc\.ca|canada\.ca)$/.test(url.hostname)) {
+  if (
+    url.username ||
+    url.password ||
+    url.port ||
+    !/(^|\.)(gazette\.gc\.ca|canada\.ca)$/.test(url.hostname)
+  ) {
     throw new TypeError('Expected a Canada Gazette or Government of Canada URL')
   }
   return url.href

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { base } from './data.mjs'
 import { calendarName } from './singles.mjs'
+import { calendarName as usCalendarName } from './us-docket.mjs'
 
 function section(readme) {
   const start = '<!-- profile:start -->'
@@ -19,8 +20,13 @@ function section(readme) {
   return { before: readme.slice(0, a), after: readme.slice(b + end.length), svg }
 }
 
-function calendars(json) {
-  return new Set(JSON.parse(json).events.map((e) => 'data/deadlines/' + calendarName(e)))
+function calendars(read) {
+  const canada = JSON.parse(read('data/docket.json')).events
+  const us = JSON.parse(read('data/us-docket.json')).events
+  return new Set([
+    ...canada.map((e) => 'data/deadlines/' + calendarName(e)),
+    ...us.map((e) => 'data/us-deadlines/' + usCalendarName(e)),
+  ])
 }
 
 // Read both manifests so a change in consultation count can add and retire
@@ -40,16 +46,19 @@ export function stageGenerated(root = base) {
   if (old.before !== current.before || old.after !== current.after)
     throw Error('Profile prose changed outside the generated section')
 
-  const docket = 'data/docket.json'
-  const previousFiles = calendars(prior(docket))
-  const active = calendars(read(docket))
+  const previousFiles = calendars(prior)
+  const active = calendars(read)
   const next = [
     'README.md',
-    docket,
+    'data/docket.json',
     'data/docket.ics',
     'data/overnight.csv',
     'data/overnight-20.csv',
     'data/overnight-60.csv',
+    'data/us-docket.json',
+    'data/us-docket.ics',
+    'data/effr.csv',
+    'data/effr-60.csv',
     ...current.svg,
     ...active,
   ]
