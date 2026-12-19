@@ -2,7 +2,7 @@ import { writingLimit } from './writing.mjs'
 import { diagram } from './trading-diagrams.mjs'
 import { surface } from './draw.mjs'
 import { fit } from './docket-art.mjs'
-import { arrow, image } from './panels.mjs'
+import { arrow, image, menuHeading } from './panels.mjs'
 
 const heading = 'Notes on trading systems'
 
@@ -51,15 +51,6 @@ function articleRow(w, article, index) {
   return diagram(image(s), s.colors, article, w, h, index)
 }
 
-function indexLine(w) {
-  const small = w < 460
-  const h = small ? 41 : 42
-  const s = surface(w, h, false, 2, true)
-  const size = small ? 15 : 17.5
-  s.type(heading, 1, h / 2 - 1 + size * 0.35, size, 'book', s.colors.ink, 'left', -0.2, w - 3)
-  return image(s)
-}
-
 export function writingIndex({ articles }, picture, link) {
   const rows = articles.slice(0, writingLimit).map((article, index) =>
     link(
@@ -74,7 +65,7 @@ export function writingIndex({ articles }, picture, link) {
       article.title,
     ),
   )
-  const cover = picture('writing-index', heading, indexLine)
+  const cover = picture('writing-index', heading, () => menuHeading(heading))
   return (
     '<details><summary align="center" aria-label="' +
     heading +

@@ -61,4 +61,4 @@ npm test
 npm run refresh
 ```
 
-The five layouts account for the GitHub sidebar changing position. Images inherit the embedding page’s color scheme. The page selects separate static files for reduced motion. Letter shapes are embedded in the SVGs, so the artwork requires no external font files. The included Instrument Sans instances come from Fontsource 5.3.1 and use the [SIL Open Font License](../fonts/instrument-sans-LICENSE.txt).
+Five layouts account for the GitHub sidebar changing position. Charts use an extra layout for screens up to 374px wide. Dropdown labels match the 14px country headings. Only the plot stretches, and the minimum row height is 44px. Images inherit the embedding page’s color scheme. The page selects separate static files for reduced motion. Letter shapes are embedded in the SVGs, so the artwork requires no external font files. The included Instrument Sans instances come from Fontsource 5.3.1 and use the [SIL Open Font License](../fonts/instrument-sans-LICENSE.txt).

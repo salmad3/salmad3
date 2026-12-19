@@ -55,7 +55,13 @@ const queries = [
   [923, 2],
   [1140, 3],
   [0, 4],
-]
+].map(([max, i]) => [max, sizes[i]])
+
+// The fixed 14px labels need more of the row on the narrowest phones.
+const chartQueries = [[374, 220], ...queries]
+function chart(name, alt, draw) {
+  return picture(name, alt, draw, '92%', true, chartQueries)
+}
 
 // Let GitHub's color-scheme select the palette inside the embedded SVG. Its
 // themed-picture component can replace compound media conditions entirely.
@@ -75,26 +81,26 @@ function adaptive(svg) {
       return m
     })
   return output.replace(
-    '</svg>',
+    /<\/svg>(?=\s*$)/,
     '<style>@media (prefers-color-scheme: dark){' + [...rules].join('') + '}</style></svg>',
   )
 }
 const stored = new Set()
 // In Chromium, align=middle uses the text baseline. absmiddle aligns the image
 // with the line's visual center, keeping the native GitHub marker level.
-function picture(name, alt, draw, width = '92%', motion = false) {
+function picture(name, alt, draw, width = '92%', motion = false, layouts = queries) {
   const tags = []
   for (const still of motion ? [true, false] : [false])
-    for (const [max, i] of queries) {
+    for (const [max, size] of layouts) {
       const query = [
         max ? '(max-width: ' + max + 'px)' : '',
         still ? '(prefers-reduced-motion: reduce)' : '',
       ]
         .filter(Boolean)
         .join(' and ')
-      const path = 'assets/' + name + '-' + sizes[i] + (still ? '-still' : '') + '.svg'
+      const path = 'assets/' + name + '-' + size + (still ? '-still' : '') + '.svg'
       if (!stored.has(path)) {
-        const svg = adaptive(draw(sizes[i]))
+        const svg = adaptive(draw(size))
         writeFileSync(
           destination + path,
           still
@@ -180,7 +186,7 @@ const observations = periods.map((e, index) => {
 const rates = toggle(
   summary + '.',
   benchmark + ' ' + rate(history.at(-1)[2]) + ' on ' + day(history.at(-1)[0], true),
-  picture('overnight', ratesAlt, (w) => rateSummary(history, w, false), '92%', true),
+  chart('overnight', ratesAlt, (w) => rateSummary(history, w, false)),
   [
     '<p align="center">&emsp;' + [header, ...observations].join('<br>\n&emsp;') + '</p>',
     footer(
@@ -249,7 +255,7 @@ const cutoff =
 const policy = toggle(
   'View closing dates and calendar files.',
   events.length + ' open consultation' + (events.length === 1 ? '' : 's') + ' on ' + day(asOf, true),
-  picture('deadlines', deadlinesAlt, (w) => policySummary(docket, w, false), '92%', true),
+  chart('deadlines', deadlinesAlt, (w) => policySummary(docket, w, false)),
   [
     proposals.length ? '<p align="center">&emsp;' + proposals.join('<br>\n&emsp;') + '</p>' : '',
     footer(
@@ -356,7 +362,7 @@ function federalFunds(history) {
   return toggle(
     summary + '.',
     current,
-    picture('us-effr', caption, (w) => rateSummary(history, w, false, 'Fed funds rate'), '92%', true),
+    chart('us-effr', caption, (w) => rateSummary(history, w, false, 'Fed funds rate')),
     '<p align="center">&emsp;' + [header, ...comparisons].join('<br>\n&emsp;') + '</p>\n\n' + sources,
     'Effective federal funds rate (EFFR). ' + summary + '.',
   )
@@ -433,13 +439,7 @@ function financialConsultations(docket) {
   return toggle(
     'Open notices and save comment dates.',
     label,
-    picture(
-      'us-deadlines',
-      caption,
-      (w) => policySummary(docket, w, false, 'Financial rules'),
-      '92%',
-      true,
-    ),
+    chart('us-deadlines', caption, (w) => policySummary(docket, w, false, 'Financial rules')),
     [group(rows.slice(0, n)), more, footerLinks].filter(Boolean).join('\n\n'),
     scope,
   )
@@ -447,7 +447,7 @@ function financialConsultations(docket) {
 const usRates = federalFunds(savedFed())
 const usPolicy = financialConsultations(savedUsDocket())
 
-const eu = europeanUnion({ raw, picture, link, toggle })
+const eu = europeanUnion({ raw, chart, picture, link, toggle })
 
 // Only replace the data section. Personal text can be edited freely outside these markers.
 const doc = read('README.md')

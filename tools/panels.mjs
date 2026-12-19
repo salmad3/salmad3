@@ -14,7 +14,7 @@ const compactTitle = (title) =>
     .replace(/^French in private businesses$/, 'French in private firms')
     .replace(/^CDIC differential premiums$/, 'CDIC premiums')
 
-export function image(s, overlay = '') {
+export function image(s) {
   const { width, height } = s.canvas
   const base = s.canvas
     .getContent()
@@ -31,20 +31,63 @@ export function image(s, overlay = '') {
     .replace(/(\d+\.\d{3,})(?![\dEe])/g, (n) => String(tidy(+n)))
   if (!base.includes('</svg>') || /<(text|image|script|foreignObject|a)\b|\bhref=/i.test(base))
     throw Error('Unexpected SVG content')
-  if (!overlay) return base
-  // Only ink is animated. Every point and its context are in the base SVG.
-  return base.replace(
-    '</svg>',
-    `<style>
+  return base
+}
+
+// GitHub's profile h4 is 14 CSS px. Avoid a root viewBox here so the label
+// stays at that size. Only the plot stretches into the space between columns.
+const menuSize = 14
+function frame(height, content, divider = '') {
+  const rule = divider
+    ? '<line x1="0" y1=".6" x2="100%" y2=".6" stroke="' + divider + '" stroke-width="1"/>'
+    : ''
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="' +
+    height +
+    '" shape-rendering="geometricPrecision">' +
+    rule +
+    content +
+    '</svg>'
+  )
+}
+
+function column(s, side = 'left') {
+  // A viewBox no wider than its content aligns to the requested edge at
+  // natural size. A fixed height keeps text and the native marker centered.
+  const align = side === 'right' ? 'xMaxYMid' : 'xMinYMid'
+  const { width, height } = s.canvas
+  const inner = image(s).replace(/^[^]*?<svg[^>]*>/, '')
+  return (
+    '<svg width="100%" height="100%" viewBox="0 0 ' +
+    width +
+    ' ' +
+    height +
+    '" preserveAspectRatio="' +
+    align +
+    ' meet">' +
+    inner
+  )
+}
+
+function headingColumn(label, h, width) {
+  const s = surface(width, h, false, 1, true)
+  s.type(label, 1, h / 2 - 1 + menuSize * 0.35, menuSize, 'book', s.colors.ink, 'left', -0.2)
+  return column(s)
+}
+
+export function menuHeading(label) {
+  return frame(44, headingColumn(label, 44, 210))
+}
+
+const motion = `<style>
 @media (prefers-reduced-motion: no-preference) {
   .trace { stroke-dasharray:1 1; animation: draw .94s cubic-bezier(.24,.62,.28,1) both }
   .pin { transform-box:fill-box; transform-origin:center; animation: rest .27s cubic-bezier(.15,.85,.45,1) both }
   @keyframes rest { from { opacity:.3; transform:scale(.53) } to { opacity:1; transform:scale(1) } }
   @keyframes draw { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
 }
-</style><g transform="scale(2)">${overlay}</g></svg>`,
-  )
-}
+</style>`
+
 // Densest run of deadlines in eight consecutive calendar dates. Ties favor the earlier run.
 export function cluster(docket) {
   let best = []
@@ -68,25 +111,24 @@ export function cluster(docket) {
 // high-resolution trace in front. SVG is an isolated image on GitHub.
 
 function row(w, dark, label, number, unit) {
-  const tiny = w === 270,
+  const tiny = w <= 270,
     small = w < 450,
     big = w === 738
-  const h = tiny ? 45 : small ? 49 : big ? 60 : 55
-  const s = surface(w, h, dark, 2, true)
-  const left = tiny ? 104 : small ? 119 : big ? 161 : w === 565 ? 144 : 125
-  const right = w - (tiny ? 65 : small ? 81 : big ? 126 : w === 565 ? 111 : 95)
-  const a = tiny ? 14.8 : small ? 15.5 : big ? 18 : 16.2
-  const b = tiny ? 18 : small ? 19.8 : big ? 26.5 : 22
-  const cy = h / 2 - 1
+  const height = tiny ? 44 : small ? 46 : big ? 54 : 50
+  const left = tiny ? 106 : small ? 122 : big ? 148 : w === 565 ? 134 : 125
+  const space = tiny ? 65 : small ? 80 : big ? 113 : w === 565 ? 98 : 87
+  const right = w - space
+  const s = surface(space, height, dark, 1, true)
+  const b = tiny ? 16.8 : small ? 18 : big ? 23 : 20
+  const cy = height / 2 - 1
   const {
     type,
     colors: { ink },
   } = s
-  type(label, 0, cy + 0.35 * a, a, 'book', ink, 'left', -0.021 * a, left - 11)
   const unitSize = b * (unit === '%' ? 0.77 : 0.72)
   const tail = type(
     unit.trim(),
-    w - 1.5,
+    space - 1.5,
     cy + 0.35 * b,
     unitSize,
     'book',
@@ -97,16 +139,17 @@ function row(w, dark, label, number, unit) {
   const pad = unit === '%' ? b * 0.135 : b * 0.205
   type(
     number,
-    w - 1.5 - tail - pad,
+    space - 1.5 - tail - pad,
     cy + 0.35 * b,
     b,
     'book',
     ink,
     'right',
     -0.04 * b,
-    w - right - tail - pad - 9,
+    space - tail - pad - 8,
   )
-  return { s, w, left, right, t: small ? 6 : 5, b: h - (small ? 7 : 6) }
+  const labels = headingColumn(label, height, left) + column(s, 'right')
+  return { s, w, height, labels, left, right, t: small ? 7 : 6, b: height - (small ? 8 : 7) }
 }
 function smooth(data, t, sigma) {
   let sum = 0,
@@ -144,9 +187,9 @@ export function interpolate(values, t) {
 // of x. Intersect a segment with every nearer contour on the shared x grid,
 // then emit only the visible intervals. No opaque fills or theme-colored masks.
 function wires(box, values, focal, sessions) {
-  const { s, w, t, b, left, right } = box
+  const { s, w, t, b, left, right, height, labels } = box
   const { ink, accent, axis } = s.colors
-  const tiny = w === 270,
+  const tiny = w <= 270,
     small = w < 450,
     big = w > 650
   const depth = big ? 14 : small ? 7 : 11
@@ -237,8 +280,8 @@ function wires(box, values, focal, sessions) {
         y = interpolate(points, x)
       marker =
         '<circle class="pin" cx="' +
-        tidy(left + x * step) +
-        '" cy="' +
+        tidy((100 * x * step) / span) +
+        '%" cy="' +
         tidy(y) +
         '" r="' +
         (small ? 2.15 : 2.95) +
@@ -250,7 +293,27 @@ function wires(box, values, focal, sessions) {
     }
     front = points
   }
-  return image(s, layer + edge + marker)
+  // SVG lengths expressed as percentages work in WebKit and Chromium.
+  // Keep the pin outside the stretched viewBox so it stays circular.
+  const plot =
+    '<svg x="' +
+    tidy((100 * left) / w) +
+    '%" height="100%" width="' +
+    tidy((100 * span) / w) +
+    '%" overflow="visible">' +
+    '<svg width="100%" height="100%" viewBox="' +
+    left +
+    ' 0 ' +
+    span +
+    ' ' +
+    height +
+    '" preserveAspectRatio="none" overflow="visible">' +
+    layer +
+    edge +
+    '</svg>' +
+    marker +
+    '</svg>'
+  return frame(height, motion + labels + plot)
 }
 
 export function rateSummary(history, w, dark, label = 'Overnight rate') {
@@ -768,28 +831,25 @@ export function action(width, right, label, description) {
 // The source line is itself a native disclosure. Keep the terms, source
 // definition and original observations available together at every width.
 export function sourceNote(w, date, source = 'New York Fed', action = '') {
-  const s = surface(w, 39, false, 2, true)
-  const {
-    type,
-    line,
-    colors: { axis, grid, muted },
-  } = s
-  const size = w > 650 ? 14 : w === 270 ? 12.7 : 13.5
-  const y = 39 / 2 - 1 + 0.35 * size
-  line(0, 0.65, w, 0.65, grid)
-  const len = type(source, 1, y, size, 'book', axis, 'left', -0.08)
-  type(date, len + (w === 270 ? 11 : 17), y, size - 0.5, 'regular', muted, 'left', -0.09)
-  type(
-    action || (w === 270 ? 'Data & terms' : 'Data and terms'),
-    w - 2,
+  const tiny = w === 270
+  const h = tiny ? 52 : 44
+  const left = surface(tiny ? 112 : 198, h, false, 1, true)
+  const right = surface(114, h, false, 1, true)
+  const { axis, muted, grid } = left.colors
+  const y = h / 2 - 1 + menuSize * 0.35
+  const length = left.type(source, 1, tiny ? 19 : y, menuSize, 'book', axis, 'left', -0.14)
+  left.type(date, tiny ? 1 : length + 16, tiny ? 37 : y, 13, 'regular', muted, 'left', -0.09)
+  right.type(
+    action || (tiny ? 'Data & terms' : 'Data and terms'),
+    112,
     y,
-    size,
+    menuSize,
     'book',
     axis,
     'right',
-    -0.08,
+    -0.2,
   )
-  return image(s)
+  return frame(h, column(left) + column(right, 'right'), grid)
 }
 
 // Avoid splitting a month or a day when the list will fit after a small adjustment.
@@ -802,34 +862,28 @@ export function firstGroup(events) {
   return 6
 }
 export function laterDates(w, events, noun = 'proposal') {
-  const tiny = w === 270,
-    big = w > 650
-  const s = surface(w, tiny ? 40 : 35, false, 2, true)
-  const {
-    type,
-    line,
-    colors: { axis, grid },
-  } = s
-  const size = big ? 14 : tiny ? 13 : 13.5
-  const y = (tiny ? 40 : 35) / 2 - 1 + 0.35 * size
-  line(0, 0.6, w, 0.6, grid)
+  const h = 44
+  const left = surface(125, h, false, 1, true)
+  const right = surface(90, h, false, 1, true)
+  const { axis, grid } = left.colors
+  const y = h / 2 - 1 + menuSize * 0.35
   const first = events[0].closes,
     last = events.at(-1).closes
   const from = first.slice(0, 7) === last.slice(0, 7) ? Number(first.slice(-2)) : day(first)
   const range = first === last ? day(last) : from + '–' + day(last)
-  type(
+  left.type(
     events.length + ' more ' + noun + (events.length === 1 ? '' : 's'),
     1,
     y,
-    size,
+    menuSize,
     'book',
     axis,
     'left',
-    -0.08,
-    w * 0.55,
+    -0.14,
+    122,
   )
-  type(range, w - 2, y, size, 'book', axis, 'right', -0.08, w * 0.42)
-  return image(s)
+  right.type(range, 88, y, 13, 'regular', axis, 'right', -0.08, 86)
+  return frame(h, column(left) + column(right, 'right'), grid)
 }
 
 // Each source is a real anchor on GitHub. The three adjacent pictures use

@@ -76,7 +76,7 @@ function references({ picture, link }, prefix, source, date, action, links, expl
 }
 
 function euroRates(history, helpers) {
-  const { raw, picture, link, toggle } = helpers
+  const { raw, chart, picture, link, toggle } = helpers
   const model = euroComparison(history)
   const [date, facility, observed] = history.at(-1)
   const label =
@@ -141,14 +141,14 @@ function euroRates(history, helpers) {
   return toggle(
     action,
     label,
-    picture('eu-estr', alt, (w) => rateSummary(history, w, false, 'Euro area €STR'), '92%', true),
+    chart('eu-estr', alt, (w) => rateSummary(history, w, false, 'Euro area €STR')),
     group([header, ...periods]) + '\n\n' + info,
     label + ' ' + action,
   )
 }
 
 function euroConsultations(docket, helpers) {
-  const { raw, picture, link, toggle } = helpers
+  const { raw, chart, picture, link, toggle } = helpers
   const { asOf, events, sources } = docket
   const data = { ...docket, label: euroLabel }
   const label =
@@ -230,13 +230,7 @@ function euroConsultations(docket, helpers) {
   return toggle(
     'Open consultations and save closing dates.',
     label,
-    picture(
-      'eu-deadlines',
-      caption,
-      (w) => policySummary(data, w, false, 'Consultations'),
-      '92%',
-      true,
-    ),
+    chart('eu-deadlines', caption, (w) => policySummary(data, w, false, 'Consultations')),
     [group(rows.slice(0, cut)), more, notice, info].filter(Boolean).join('\n\n'),
     scope,
   )
