@@ -43,7 +43,7 @@ test('the plots clear the label and value at each layout’s narrowest profile w
     [738, 650],
   ])
   const charts = [...read('README.md').matchAll(/<details name="brief"><summary .*?<\/summary>/g)]
-  assert.equal(charts.length, 6)
+  assert.equal(charts.length, 7)
   for (const [menu] of charts) {
     assert.match(menu, /max-width: 374px[^>]*-220-still.svg/)
     assert.match(menu, /max-width: 374px[^>]*-220.svg/)

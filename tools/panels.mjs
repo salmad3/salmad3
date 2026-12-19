@@ -37,7 +37,7 @@ export function image(s) {
 // GitHub's profile h4 is 14 CSS px. Avoid a root viewBox here so the label
 // stays at that size. Only the plot stretches into the space between columns.
 const menuSize = 14
-function frame(height, content, divider = '') {
+export function frame(height, content, divider = '') {
   const rule = divider
     ? '<line x1="0" y1=".6" x2="100%" y2=".6" stroke="' + divider + '" stroke-width="1"/>'
     : ''
@@ -51,7 +51,7 @@ function frame(height, content, divider = '') {
   )
 }
 
-function column(s, side = 'left') {
+export function column(s, side = 'left') {
   // A viewBox no wider than its content aligns to the requested edge at
   // natural size. A fixed height keeps text and the native marker centered.
   const align = side === 'right' ? 'xMaxYMid' : 'xMinYMid'
@@ -136,7 +136,7 @@ function row(w, dark, label, number, unit) {
     'right',
     -0.026 * unitSize,
   )
-  const pad = unit === '%' ? b * 0.135 : b * 0.205
+  const pad = unit === '%' ? b * 0.135 : unit.length === 1 ? b * 0.17 : b * 0.205
   type(
     number,
     space - 1.5 - tail - pad,
@@ -336,6 +336,28 @@ export function rateSummary(history, w, dark, label = 'Overnight rate') {
     },
     1,
     true,
+  )
+}
+
+// The two outer edges show each token’s own distribution. A network occupies
+// one equal-width slot. The ridges between the two edges are perspective lines.
+export function distributionSummary(w, label, amount, suffix, back, front) {
+  const box = row(w, false, label, amount, suffix)
+  const n = front.length
+  const peak = front.indexOf(Math.max(...front))
+  return wires(
+    box,
+    (steps, depth) => {
+      const heights = front.map((value, i) => value * depth + back[i] * (1 - depth))
+      return Array.from({ length: steps + 1 }, (_, i) => {
+        const pos = Math.min(n - 1e-8, (n * i) / steps)
+        const index = Math.floor(pos)
+        const x = 2 * (pos - index) - 1
+        return heights[index] * (1 - x * x) ** 2
+      })
+    },
+    (peak + 0.5) / n,
+    false,
   )
 }
 

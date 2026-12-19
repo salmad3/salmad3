@@ -1,0 +1,13 @@
+{
+  "symbol": "CADD",
+  "source": "https://tetradg.com/legal/cadd-reserve-attestations",
+  "observations": [
+    {
+      "date": "2026-12-17",
+      "supply": 31144359.76,
+      "reserves": 31155137.77,
+      "kind": "issuer",
+      "url": "https://drive.google.com/file/d/1F5PQvP4Uoi2ZPwsuWbKl3gtA3H-Nebz_/view?usp=sharing"
+    }
+  ]
+}

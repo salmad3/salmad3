@@ -72,6 +72,15 @@ jobs:
           persist-credentials: false
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check for the CADD report reader
+        shell: bash
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            if ! (sudo timeout 60s apt-get -qq update &&
+                  sudo timeout 60s apt-get -qq install -y --no-install-recommends poppler-utils); then
+              echo "::warning::Could not install pdftotext. The last verified CADD report remains available."
+            fi
+          fi
       - name: Refresh public data and rebuild the profile
         id: refresh
         run: npm run refresh
@@ -106,4 +115,4 @@ jobs:
           echo "Published [$(git rev-parse --short HEAD)]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$(git rev-parse HEAD))." >> "$GITHUB_STEP_SUMMARY"
       - name: Record complete refresh
         if: steps.refresh.outputs.verified == 'true' && steps.publish.outputs.superseded != 'true'
-        run: echo "All seven feeds verified." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "All ten feeds verified." >> "$GITHUB_STEP_SUMMARY"

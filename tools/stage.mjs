@@ -67,6 +67,10 @@ export function stageGenerated(root = base) {
     'data/eu-docket.json',
     'data/eu-docket.ics',
     'data/writing.json',
+    'data/qcad.json',
+    'data/cadd.json',
+    'data/token-supply.json',
+    'data/stablecoins.md',
     ...current.svg,
     ...active,
   ]

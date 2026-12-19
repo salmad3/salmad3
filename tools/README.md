@@ -1,10 +1,10 @@
 # Profile charts
 
-The profile combines six [native GitHub disclosures](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections). Click a row or focus it with Tab and press Enter or Space. Each opens a chart or a list of notices with dated attribution at the bottom. Browsers that support grouped disclosures close the other row automatically.
+The profile combines seven [native GitHub disclosures](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections). Click a row or focus it with Tab and press Enter or Space. Each opens a chart or a list of notices with dated attribution at the bottom. Browsers that support grouped disclosures close the other row automatically.
 
 ## Automatic updates
 
-[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. It requests a check at 23 minutes past each hour. At 53 minutes past, it retries unless the latest completed run started within 40 minutes and verified all seven feeds. The retry also runs if GitHub cannot confirm the previous result. Extra checks at 04:04, 05:04, 22:04 and 23:04 UTC cover local midnight in Ottawa, New York and Brussels. GitHub can [delay or drop scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), including retries.
+[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. It requests a check at 23 minutes past each hour. At 53 minutes past, it retries unless the latest completed run started within 40 minutes and verified all ten feeds. The retry also runs if GitHub cannot confirm the previous result. Extra checks at 04:04, 05:04, 22:04 and 23:04 UTC cover local midnight in Ottawa, New York and Brussels. GitHub can [delay or drop scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), including retries.
 
 Changes to the workflow, generator scripts or package files on `main` also trigger a refresh. The [run summaries](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml) show when the feeds were checked, the latest date for each source, any saved data used and the publication result. These are dated snapshots. Opening a profile never queries the data providers.
 
@@ -30,6 +30,10 @@ If fewer than two recent changes are available, the view uses one period. A row 
 
 Follow the title for the official notice and closing time. The full title and precise deadline appear in the link description and the calendar. Right-click or long-press the calendar area on the right to save the .ics file. GitHub may display calendar files as plain text. Copy the Calendar link into a calendar app’s subscription field to follow all open proposals. The official notice governs.
 
+**CAD stablecoins** tracks two Canadian-dollar tokens. The [supply breakdown](../data/stablecoins.md) links each amount to the issuer-listed token contract or mint. The five peaks correspond to networks in table order. Each edge shows how one token is distributed across those networks. The copper point marks the largest CADD share.
+
+The refresh reads finalized supplies on all five networks. It retains the last complete snapshot if any network fails. A change in raw supply or a new UTC day advances the snapshot. [Stablecorp](https://stablecorp.ca/transparency) and [CAD Digital](https://tetradg.com/legal/cadd-reserve-attestations) refresh independently. Coverage compares each issuer’s reserves and supply in the same report. The policy link follows the open Stablecoin Regulations notice, then returns to the Bank of Canada.
+
 ## United States
 
 **Fed funds rate** is the [New York Fed’s effective federal funds rate](https://www.newyorkfed.org/markets/reference-rates/effr). The copper line follows 60 completed sessions. The latest observation can differ from the midpoint of the [FOMC’s target range](https://www.federalreserve.gov/monetarypolicy/openmarket.htm).
@@ -54,7 +58,7 @@ The two rows compare the latest six sessions with the previous six. If a row wou
 
 ## Build locally
 
-Use Node.js 22 or newer. The build uses the included data. The refresh command queries the public feeds and rebuilds the profile. The tests run offline.
+Use Node.js 22 or newer. Install Poppler (`pdftotext`) to refresh the CADD disclosure. The build uses the included data. The refresh command queries the public feeds and rebuilds the profile. The tests run offline.
 
 ```sh
 npm ci --ignore-scripts

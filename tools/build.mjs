@@ -1,3 +1,4 @@
+import { currentTokens, stablecoins, supplyNote } from './stablecoins.mjs'
 import { europeanUnion } from './eu-profile.mjs'
 import { savedWriting } from './writing.mjs'
 import { writingIndex } from './writing-art.mjs'
@@ -63,10 +64,34 @@ function chart(name, alt, draw) {
   return picture(name, alt, draw, '92%', true, chartQueries)
 }
 
+// Older WebKit can paint an embedded SVG with the light palette even on a
+// dark page. Keep the new panel legible in those engines. The normal dark
+// rule follows this fallback so a working theme signal always wins.
+function webkitFallback() {
+  const { ink, muted, axis, accent, grid } = palette(false)
+  const colors = {
+    [ink]: '#767b83',
+    [muted]: '#747d86',
+    [axis]: '#737c86',
+    [accent]: '#bf5f29',
+    [grid]: '#717b873f',
+  }
+  const rules = Object.entries(colors).map(([before, after]) =>
+    ['stroke', 'fill']
+      .map((key) => '[' + key + '="' + before + '" i]{' + key + ':' + after + '}')
+      .join(''),
+  )
+  return (
+    '<style>@supports (-webkit-nbsp-mode:space) and (not (color:contrast-color(black))){' +
+    rules.join('') +
+    '}</style>'
+  )
+}
+
 // Let GitHub's color-scheme select the palette inside the embedded SVG. Its
 // themed-picture component can replace compound media conditions entirely.
 // Width and motion are selected by the page, which knows both accurately.
-function adaptive(svg) {
+function adaptive(svg, fallback = '') {
   const light = palette(false),
     dark = palette(true)
   const colors = Object.fromEntries(Object.keys(light).map((k) => [light[k], dark[k]]))
@@ -82,7 +107,10 @@ function adaptive(svg) {
     })
   return output.replace(
     /<\/svg>(?=\s*$)/,
-    '<style>@media (prefers-color-scheme: dark){' + [...rules].join('') + '}</style></svg>',
+    fallback +
+      '<style>@media (prefers-color-scheme: dark){' +
+      [...rules].join('') +
+      '}</style></svg>',
   )
 }
 const stored = new Set()
@@ -100,7 +128,7 @@ function picture(name, alt, draw, width = '92%', motion = false, layouts = queri
         .join(' and ')
       const path = 'assets/' + name + '-' + size + (still ? '-still' : '') + '.svg'
       if (!stored.has(path)) {
-        const svg = adaptive(draw(size))
+        const svg = adaptive(draw(size), name.startsWith('stablecoin') ? webkitFallback() : '')
         writeFileSync(
           destination + path,
           still
@@ -447,6 +475,8 @@ function financialConsultations(docket) {
 const usRates = federalFunds(savedFed())
 const usPolicy = financialConsultations(savedUsDocket())
 
+const tokens = currentTokens()
+writeFileSync(destination + 'data/stablecoins.md', supplyNote(tokens))
 const eu = europeanUnion({ raw, chart, picture, link, toggle })
 
 // Only replace the data section. Personal text can be edited freely outside these markers.
@@ -467,6 +497,8 @@ const markdown =
   rates +
   '\n\n' +
   policy +
+  '\n\n' +
+  stablecoins({ chart, picture, link, toggle }, docket, tokens) +
   '\n\n#### United States\n\n' +
   usRates +
   '\n\n' +

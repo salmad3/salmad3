@@ -38,10 +38,10 @@ test('summary designs tolerate sparse data, a new rate, and no changes', () => {
       )
   }
 })
-test('six chart controls and exact Canadian proposal and calendar destinations', () => {
+test('seven chart controls and exact Canadian proposal and calendar destinations', () => {
   const m = read('README.md').split('<!-- profile:start -->')[1].split('<!-- profile:end -->')[0]
-  assert.equal((m.match(/<details name="brief">/g) || []).length, 6)
-  assert.equal((m.match(/<details name="brief"><summary .*?<picture>/g) || []).length, 6)
+  assert.equal((m.match(/<details name="brief">/g) || []).length, 7)
+  assert.equal((m.match(/<details name="brief"><summary .*?<picture>/g) || []).length, 7)
   for (const e of docket.events) {
     const name = calendarName(e)
     assert.ok(m.includes('assets/notice-' + name.slice(0, -4) + '-'))
@@ -65,7 +65,7 @@ test('each referenced image is self-contained, adaptive and has a real still whe
     assert.doesNotMatch(svg, /<(script|image|foreignObject|a|text)\b|\bhref=|NaN|Infinity/i)
     if (path.includes('-still')) assert.doesNotMatch(svg, /animation|@keyframes/)
     if (
-      /^assets\/(overnight|deadlines|us-effr|us-deadlines|eu-estr|eu-deadlines)-\d+.svg$/.test(path)
+      /^assets\/(overnight|deadlines|us-effr|us-deadlines|eu-estr|eu-deadlines|stablecoins)-\d+.svg$/.test(path)
     ) {
       assert.ok(paths.has(path.replace('.svg', '-still.svg')))
       assert.ok(svg.includes('prefers-reduced-motion'))

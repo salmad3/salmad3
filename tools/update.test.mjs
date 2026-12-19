@@ -67,6 +67,8 @@ function euProposal(id) {
     new Date('2026-12-19T12:00Z'),
   )
 }
+const issuer = (symbol, date) => ({ symbol, observations: [{ date }] })
+const chainSnapshot = (date) => ({ date, checkedAt: date + 'T18:00:00.000Z' })
 const prior = {
   euData: euProposal('prudential'),
   euRows: [['2026-12-17', 250, 244.3]],
@@ -75,6 +77,9 @@ const prior = {
   fedRows: [['2026-12-17', 412.5, 414]],
   usData: usProposal('2026-12345'),
   writing: { source: authorURL, articles: [article] },
+  qcad: issuer('QCAD', '2026-12-18'),
+  cadd: issuer('CADD', '2026-12-17'),
+  supply: chainSnapshot('2026-12-19'),
 }
 const fail = async () => {
   throw Error('Offline')
@@ -87,6 +92,9 @@ const offline = {
   euRates: fail,
   euNotices: fail,
   articles: fail,
+  qcad: fail,
+  cadd: fail,
+  supply: fail,
 }
 
 test('every combination of available sources updates only those sources', async () => {
@@ -98,6 +106,9 @@ test('every combination of available sources updates only those sources', async 
     fedRows: [['2026-12-18', 412.5, 413]],
     usData: usProposal('2026-12346'),
     writing: { source: authorURL, articles: [{ ...article, title: 'Revised title' }] },
+    qcad: issuer('QCAD', '2026-12-20'),
+    cadd: issuer('CADD', '2026-12-19'),
+    supply: chainSnapshot('2026-12-20'),
   }
   const sources = [
     ['rates', 'rows'],
@@ -107,6 +118,9 @@ test('every combination of available sources updates only those sources', async 
     ['euRates', 'euRows'],
     ['euNotices', 'euData'],
     ['articles', 'writing'],
+    ['qcad', 'qcad'],
+    ['cadd', 'cadd'],
+    ['supply', 'supply'],
   ]
   for (let mask = 1; mask < 2 ** sources.length; mask++) {
     const methods = { ...offline, now: new Date('2026-12-20T16:00:00Z') }
@@ -122,7 +136,21 @@ test('every combination of available sources updates only those sources', async 
     const { warnings, ...actual } = snapshot
     assert.deepEqual(actual, expected)
     assert.equal(warnings.length, failures)
+    for (const key of ['qcad', 'cadd', 'supply']) assert.equal(snapshot[key], expected[key])
     const report = refreshReport(snapshot)
+    for (const [field, name, date] of [
+      ['qcad', 'QCAD issuer', expected.qcad.observations.at(-1).date],
+      ['cadd', 'CADD issuer', expected.cadd.observations.at(-1).date],
+      ['supply', 'On-chain supply', expected.supply.date],
+    ]) {
+      const kept = expected[field] === prior[field]
+      assert.ok(
+        report.includes(
+          '| ' + name + ' | ' + date + ' | ' + (kept ? 'Saved data' : 'Verified') + ' |',
+        ),
+      )
+      if (kept) assert.ok(warnings.find(({ source }) => source === name)?.message.includes(date))
+    }
     assert.equal(report.match(/Saved data/g)?.length ?? 0, failures)
     assert.equal(report.match(/Verified/g)?.length ?? 0, sources.length - failures)
     assert.equal(
@@ -141,14 +169,17 @@ test('a total outage can still retire U.S. calendar days and Canadian cutoff tim
     refreshSources(snapshot, { ...offline, now: new Date(timestamp) })
   await assert.rejects(run(prior, '2026-12-22T04:59:59Z'), /No public source/)
   const first = await run(prior, '2026-12-22T05:00:00Z')
-  assert.equal(first.warnings.length, 7)
+  assert.equal(first.warnings.length, 10)
   assert.equal(first.usData.asOf, prior.usData.asOf)
   assert.equal(first.usData.expiredOffline, true)
   assert.deepEqual(first.usData.events, [])
   assert.equal(first.data, original)
   await assert.rejects(run(first, '2026-12-24T04:58:59Z'), /No public source/)
   const result = await run(first, original.events[0].deadline)
-  assert.equal(result.warnings.length, 7)
+  assert.equal(result.warnings.length, 10)
+  assert.equal(result.qcad, prior.qcad)
+  assert.equal(result.cadd, prior.cadd)
+  assert.equal(result.supply, prior.supply)
   assert.equal(result.writing, prior.writing)
   assert.equal(result.rows, prior.rows)
   assert.equal(result.fedRows, prior.fedRows)
@@ -224,6 +255,10 @@ function fixture(t) {
     write(path, 'same\n')
   profile('old')
   write('data/writing.json', JSON.stringify(prior.writing))
+  write('data/qcad.json', JSON.stringify(prior.qcad))
+  write('data/cadd.json', JSON.stringify(prior.cadd))
+  write('data/stablecoins.md', 'old')
+  write('data/token-supply.json', JSON.stringify(prior.supply))
   docket(original)
   usDocket(prior.usData)
   euDocket(prior.euData)
@@ -243,6 +278,28 @@ test('an unchanged refresh stages nothing, including unrelated working files', (
   f.write('data/us-deadlines/personal.ics', 'unrelated')
   stageGenerated(f.root)
   assert.deepEqual(f.staged(), [])
+})
+
+test('stablecoin refreshes stage only published snapshots and referenced graphics', (t) => {
+  const f = fixture(t)
+  f.profile('stablecoins-738')
+  f.write('assets/stablecoins-738.svg', 'new')
+  f.write('assets/stablecoins-draft.svg', 'unrelated')
+  f.write('data/cadd.pdf', 'unrelated')
+  f.write('data/cadd.json', JSON.stringify(issuer('CADD', '2026-12-19')))
+  f.write('data/qcad.json', JSON.stringify(issuer('QCAD', '2026-12-20')))
+  f.write('data/stablecoins.md', 'new')
+  f.write('data/token-supply.json', JSON.stringify(chainSnapshot('2026-12-20')))
+  stageGenerated(f.root)
+  assert.deepEqual(f.staged().sort(), [
+    'A\tassets/stablecoins-738.svg',
+    'D\tassets/old.svg',
+    'M\tREADME.md',
+    'M\tdata/cadd.json',
+    'M\tdata/qcad.json',
+    'M\tdata/stablecoins.md',
+    'M\tdata/token-supply.json',
+  ])
 })
 
 test('an article update stages only its snapshot and referenced assets', (t) => {

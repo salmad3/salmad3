@@ -17,6 +17,9 @@ import { calendar } from './calendar.mjs'
 import { syncCalendars } from './singles.mjs'
 import { savedFed, fetchFed, fedCSV } from './fed.mjs'
 import { savedWriting, fetchWriting } from './writing.mjs'
+import { savedQcad, fetchQcad } from './qcad.mjs'
+import { savedCadd, fetchCadd } from './cadd.mjs'
+import { savedSupply, fetchSupply } from './token-supply.mjs'
 import {
   savedUsDocket,
   live as liveUS,
@@ -35,6 +38,9 @@ export async function refreshSources(
     euRates = fetchEuRates,
     euNotices = liveEU,
     articles = fetchWriting,
+    qcad: qcadFeed = fetchQcad,
+    cadd: caddFeed = fetchCadd,
+    supply: supplyFeed = fetchSupply,
     now,
   } = {},
 ) {
@@ -46,11 +52,13 @@ export async function refreshSources(
       let kept = 'the previous article list'
       if (prune) kept = 'unexpired entries from ' + previous.asOf
       else if (Array.isArray(previous)) kept = 'rates through ' + previous.at(-1)[0]
+      else if (previous.observations) kept = 'issuer data from ' + previous.observations.at(-1).date
+      else if (previous.date) kept = 'on-chain supply from ' + previous.date
       warnings.push({ source: name, message: name + ' unavailable. Keeping ' + kept + '.' })
       return prune ? prune(previous, now) : previous
     }
   }
-  const [rows, data, fedRows, usData, euRows, euData, writing] = await Promise.all([
+  const requests = [
     refresh('Bank of Canada', rates, prior.rows),
     refresh('Canada Gazette', notices, prior.data, expire),
     refresh('New York Fed', fedRates, prior.fedRows),
@@ -58,20 +66,49 @@ export async function refreshSources(
     refresh('ECB', euRates, prior.euRows),
     refresh('EBA and ESMA', euNotices, prior.euData, expireEU),
     refresh('Alpaca', articles, prior.writing),
-  ])
+    refresh('QCAD issuer', qcadFeed, prior.qcad),
+    refresh('CADD issuer', caddFeed, prior.cadd),
+    refresh('On-chain supply', supplyFeed, prior.supply),
+  ]
+  const [rows, data, fedRows, usData, euRows, euData, writing, qcad, cadd, supply] =
+    await Promise.all(requests)
   // Keep expiry working even through a total outage. Never advance the date
   // on a stale feed just because another source refreshed successfully.
   if (
-    warnings.length === 7 &&
+    warnings.length === requests.length &&
     data === prior.data &&
     usData === prior.usData &&
     euData === prior.euData
   )
     throw Error('No public source could be verified.')
-  return { rows, data, fedRows, usData, euRows, euData, writing, warnings }
+  return {
+    rows,
+    data,
+    fedRows,
+    usData,
+    euRows,
+    euData,
+    writing,
+    qcad,
+    cadd,
+    supply,
+    warnings,
+  }
 }
 
-export function refreshReport({ rows, data, fedRows, usData, euRows, euData, writing, warnings }) {
+export function refreshReport({
+  rows,
+  data,
+  fedRows,
+  usData,
+  euRows,
+  euData,
+  writing,
+  qcad,
+  cadd,
+  supply,
+  warnings,
+}) {
   const report = [
     '### Profile data checked ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
     '',
@@ -86,6 +123,9 @@ export function refreshReport({ rows, data, fedRows, usData, euRows, euData, wri
     ['ECB', euRows.at(-1)[0]],
     ['EBA and ESMA', euData.asOf],
     ['Alpaca', writing.articles[0].date],
+    ['QCAD issuer', qcad.observations.at(-1).date],
+    ['CADD issuer', cadd.observations.at(-1).date],
+    ['On-chain supply', supply.date],
   ]) {
     const fallback = warnings.some((warning) => warning.source === source)
     report.push(
@@ -104,8 +144,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     euRows: savedEuRates(),
     euData: savedEuDocket(),
     writing: savedWriting(),
+    qcad: savedQcad(),
+    cadd: savedCadd(),
+    supply: savedSupply(),
   })
-  const { rows, data, fedRows, usData, euRows, euData, writing, warnings } = snapshot
+  const { rows, data, fedRows, usData, euRows, euData, writing, qcad, cadd, supply, warnings } =
+    snapshot
   for (const warning of warnings) console.warn('::warning::' + warning.message)
 
   const feed = calendar(data.events)
@@ -128,6 +172,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   write('eu-docket.json', JSON.stringify(euData, null, 2) + '\n')
   write('eu-docket.ics', euCalendar(euData.events))
   write('writing.json', JSON.stringify(writing, null, 2) + '\n')
+  write('qcad.json', JSON.stringify(qcad, null, 2) + '\n')
+  write('cadd.json', JSON.stringify(cadd, null, 2) + '\n')
+  write('token-supply.json', JSON.stringify(supply, null, 2) + '\n')
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, refreshReport(snapshot))
   if (process.env.GITHUB_OUTPUT)
@@ -138,4 +185,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   )
   console.log('€STR through ' + euRows.at(-1)[0] + '. EBA and ESMA through ' + euData.asOf + '.')
   console.log('Alpaca articles through ' + writing.articles[0].date + '.')
+  console.log(
+    'QCAD issuer data through ' +
+      qcad.observations.at(-1).date +
+      '. CADD issuer data through ' +
+      cadd.observations.at(-1).date +
+      '.',
+  )
+  console.log('On-chain supply observed at ' + supply.checkedAt + '.')
 }

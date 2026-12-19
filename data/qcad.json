@@ -1,0 +1,23 @@
+{
+  "symbol": "QCAD",
+  "source": "https://stablecorp.ca/transparency",
+  "observations": [
+    {
+      "date": "2026-12-19",
+      "supply": 1362808.85,
+      "reserves": 1362808.85,
+      "chains": {
+        "Ethereum": 1362308.85,
+        "Arc": 500,
+        "Base": 0
+      },
+      "lastSyncedAt": {
+        "Ethereum": "2026-12-19T23:10:00.170Z",
+        "Arc": "2026-12-19T23:10:00.316Z",
+        "Base": "2026-12-19T23:10:00.240Z"
+      },
+      "kind": "issuer",
+      "url": "https://stablecorp.ca/api/reserves"
+    }
+  ]
+}
