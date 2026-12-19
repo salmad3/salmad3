@@ -49,6 +49,6 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh overnight rates and public comment deadlines'
+          git commit -m 'chore: refresh rates and deadlines'
           # A regular push also rejects a concurrent update after the check above.
           git "${auth[@]}" push origin "HEAD:$GITHUB_REF"
