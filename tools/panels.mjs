@@ -14,7 +14,7 @@ const compactTitle = (title) =>
     .replace(/^French in private businesses$/, 'French in private firms')
     .replace(/^CDIC differential premiums$/, 'CDIC premiums')
 
-function image(s, overlay = '') {
+export function image(s, overlay = '') {
   const { width, height } = s.canvas
   const base = s.canvas
     .getContent()
@@ -516,7 +516,7 @@ export function fedStudy(study, width, index) {
   return image(s)
 }
 
-function arrow(s, x, y, color) {
+export function arrow(s, x, y, color) {
   s.line(x - 3.5, y + 3.5, x + 3.5, y - 3.5, color, 1.05)
   s.line(x - 3, y - 3.5, x + 4, y - 3.5, color, 1.05)
   s.line(x + 3.5, y - 3.5, x + 3.5, y + 3, color, 1.05)

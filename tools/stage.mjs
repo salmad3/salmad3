@@ -59,6 +59,7 @@ export function stageGenerated(root = base) {
     'data/us-docket.ics',
     'data/effr.csv',
     'data/effr-60.csv',
+    'data/writing.json',
     ...current.svg,
     ...active,
   ]

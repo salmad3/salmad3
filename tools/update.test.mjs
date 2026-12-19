@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { stageGenerated } from './stage.mjs'
 import { refreshSources } from './update.mjs'
+import { authorURL } from './writing.mjs'
 import { calendar } from './calendar.mjs'
 import { calendarName, syncCalendars } from './singles.mjs'
 import {
@@ -41,16 +42,22 @@ function usProposal(id) {
     new Date('2026-12-19T12:00:00Z'),
   )
 }
+const article = {
+  date: '2026-12-17',
+  title: 'Trading API',
+  url: 'https://alpaca.markets/learn/trading-api',
+}
 const prior = {
   rows: [['2026-12-17', 275, 275]],
   data: original,
   fedRows: [['2026-12-17', 412.5, 414]],
   usData: usProposal('2026-12345'),
+  writing: { source: authorURL, articles: [article] },
 }
 const fail = async () => {
   throw Error('Offline')
 }
-const offline = { rates: fail, notices: fail, fedRates: fail, usNotices: fail }
+const offline = { rates: fail, notices: fail, fedRates: fail, usNotices: fail, articles: fail }
 
 test('every combination of available sources updates only those sources', async () => {
   const refreshed = {
@@ -58,14 +65,16 @@ test('every combination of available sources updates only those sources', async 
     data: { ...original, asOf: '2026-12-20' },
     fedRows: [['2026-12-18', 412.5, 413]],
     usData: usProposal('2026-12346'),
+    writing: { source: authorURL, articles: [{ ...article, title: 'Revised title' }] },
   }
   const sources = [
     ['rates', 'rows'],
     ['notices', 'data'],
     ['fedRates', 'fedRows'],
     ['usNotices', 'usData'],
+    ['articles', 'writing'],
   ]
-  for (let mask = 1; mask < 16; mask++) {
+  for (let mask = 1; mask < 2 ** sources.length; mask++) {
     const methods = { ...offline, now: new Date('2026-12-20T16:00:00Z') }
     const expected = { ...prior }
     let failures = sources.length
@@ -78,6 +87,10 @@ test('every combination of available sources updates only those sources', async 
     const { warnings, ...actual } = await refreshSources(prior, methods)
     assert.deepEqual(actual, expected)
     assert.equal(warnings.length, failures)
+    assert.equal(
+      warnings.some((message) => message.startsWith('Alpaca unavailable')),
+      expected.writing === prior.writing,
+    )
   }
 })
 
@@ -86,14 +99,15 @@ test('a total outage can still retire U.S. calendar days and Canadian cutoff tim
     refreshSources(snapshot, { ...offline, now: new Date(timestamp) })
   await assert.rejects(run(prior, '2026-12-22T04:59:59Z'), /No public source/)
   const first = await run(prior, '2026-12-22T05:00:00Z')
-  assert.equal(first.warnings.length, 4)
+  assert.equal(first.warnings.length, 5)
   assert.equal(first.usData.asOf, prior.usData.asOf)
   assert.equal(first.usData.expiredOffline, true)
   assert.deepEqual(first.usData.events, [])
   assert.equal(first.data, original)
   await assert.rejects(run(first, '2026-12-24T04:58:59Z'), /No public source/)
   const result = await run(first, original.events[0].deadline)
-  assert.equal(result.warnings.length, 4)
+  assert.equal(result.warnings.length, 5)
+  assert.equal(result.writing, prior.writing)
   assert.equal(result.rows, prior.rows)
   assert.equal(result.fedRows, prior.fedRows)
   assert.equal(result.data.asOf, original.asOf)
@@ -156,6 +170,7 @@ function fixture(t) {
   ])
     write(path, 'same\n')
   profile('old')
+  write('data/writing.json', JSON.stringify(prior.writing))
   docket(original)
   usDocket(prior.usData)
   git('init', '-q')
@@ -174,6 +189,24 @@ test('an unchanged refresh stages nothing, including unrelated working files', (
   f.write('data/us-deadlines/personal.ics', 'unrelated')
   stageGenerated(f.root)
   assert.deepEqual(f.staged(), [])
+})
+
+test('an article update stages only its snapshot and referenced assets', (t) => {
+  const f = fixture(t)
+  f.profile('writing-dark')
+  f.write('assets/writing-dark.svg', 'new')
+  f.write('assets/writing-draft.svg', 'unrelated')
+  f.write(
+    'data/writing.json',
+    JSON.stringify({ source: authorURL, articles: [{ ...article, title: 'Revised title' }] }),
+  )
+  stageGenerated(f.root)
+  assert.deepEqual(f.staged().sort(), [
+    'A\tassets/writing-dark.svg',
+    'D\tassets/old.svg',
+    'M\tREADME.md',
+    'M\tdata/writing.json',
+  ])
 })
 
 test('a proposal rollover stages its new graphic and calendar and retires the previous ones', (t) => {

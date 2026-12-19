@@ -1,3 +1,5 @@
+import { savedWriting } from './writing.mjs'
+import { writingIndex } from './writing-art.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { base, saved, read } from './data.mjs'
 import { savedDocket, source } from './docket.mjs'
@@ -457,6 +459,8 @@ if (
 const markdown =
   doc.slice(0, doc.indexOf(start) + start.length) +
   '\n\n' +
+  writingIndex(savedWriting(), picture, link) +
+  '\n\n#### Canada\n\n' +
   rates +
   '\n\n' +
   policy +

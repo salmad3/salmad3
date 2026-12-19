@@ -1,0 +1,35 @@
+{
+  "source": "https://alpaca.markets/learn/author/danny",
+  "articles": [
+    {
+      "date": "2026-12-18",
+      "title": "Checking connection reuse in your Alpaca order path",
+      "url": "https://alpaca.markets/learn/alpaca-order-path-connection-reuse"
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Using Alpaca’s Trading API MCP server with AI clients",
+      "url": "https://alpaca.markets/learn/connect-alpaca-trading-mcp-server-to-ai-clients"
+    },
+    {
+      "date": "2026-11-19",
+      "title": "SPX vs. SPY: contract mechanics, costs, and use cases",
+      "url": "https://alpaca.markets/learn/spx-vs-spy-options"
+    },
+    {
+      "date": "2026-11-09",
+      "title": "Trace before trade: an evidence trail for AI-assisted orders",
+      "url": "https://alpaca.markets/learn/ai-agent-audit-trail-alpaca-paper-order"
+    },
+    {
+      "date": "2026-11-05",
+      "title": "Alpaca’s MCP server, Alpaca’s CLI, or both? Choosing a trading interface",
+      "url": "https://alpaca.markets/learn/how-to-choose-alpaca-mcp-or-cli"
+    },
+    {
+      "date": "2026-11-02",
+      "title": "Inference optimization in AI trading: how to limit token usage with the Alpaca CLI and MCP server",
+      "url": "https://alpaca.markets/learn/inference-optimization-in-ai-trading"
+    }
+  ]
+}
