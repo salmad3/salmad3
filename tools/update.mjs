@@ -7,7 +7,7 @@ import {
   syncCalendars as syncEU,
 } from './eu-docket.mjs'
 // Refresh local snapshots. Only the workflow's final step can publish them.
-import { writeFileSync } from 'node:fs'
+import { appendFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { base, saved } from './data.mjs'
 import { fetchRates } from './refresh.mjs'
@@ -46,7 +46,7 @@ export async function refreshSources(
       let kept = 'the previous article list'
       if (prune) kept = 'unexpired entries from ' + previous.asOf
       else if (Array.isArray(previous)) kept = 'rates through ' + previous.at(-1)[0]
-      warnings.push(name + ' unavailable. Keeping ' + kept + '.')
+      warnings.push({ source: name, message: name + ' unavailable. Keeping ' + kept + '.' })
       return prune ? prune(previous, now) : previous
     }
   }
@@ -71,8 +71,32 @@ export async function refreshSources(
   return { rows, data, fedRows, usData, euRows, euData, writing, warnings }
 }
 
+export function refreshReport({ rows, data, fedRows, usData, euRows, euData, writing, warnings }) {
+  const report = [
+    '### Profile data checked ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+    '',
+    '| Source | Latest data | Status |',
+    '| --- | --- | --- |',
+  ]
+  for (const [source, date] of [
+    ['Bank of Canada', rows.at(-1)[0]],
+    ['Canada Gazette', data.asOf],
+    ['New York Fed', fedRows.at(-1)[0]],
+    ['Federal Register', usData.asOf],
+    ['ECB', euRows.at(-1)[0]],
+    ['EBA and ESMA', euData.asOf],
+    ['Alpaca', writing.articles[0].date],
+  ]) {
+    const fallback = warnings.some((warning) => warning.source === source)
+    report.push(
+      '| ' + source + ' | ' + date + ' | ' + (fallback ? 'Saved data' : 'Verified') + ' |',
+    )
+  }
+  return report.join('\n') + '\n'
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { rows, data, fedRows, usData, euRows, euData, writing, warnings } = await refreshSources({
+  const snapshot = await refreshSources({
     rows: saved(),
     data: savedDocket(),
     fedRows: savedFed(),
@@ -81,7 +105,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     euData: savedEuDocket(),
     writing: savedWriting(),
   })
-  for (const warning of warnings) console.warn('::warning::' + warning)
+  const { rows, data, fedRows, usData, euRows, euData, writing, warnings } = snapshot
+  for (const warning of warnings) console.warn('::warning::' + warning.message)
 
   const feed = calendar(data.events)
   const usFeed = usCalendar(usData.events)
@@ -103,6 +128,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   write('eu-docket.json', JSON.stringify(euData, null, 2) + '\n')
   write('eu-docket.ics', euCalendar(euData.events))
   write('writing.json', JSON.stringify(writing, null, 2) + '\n')
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, refreshReport(snapshot))
+  if (process.env.GITHUB_OUTPUT)
+    appendFileSync(process.env.GITHUB_OUTPUT, 'verified=' + (warnings.length === 0) + '\n')
   console.log('CORRA through ' + rows.at(-1)[0] + '. Canada Gazette through ' + data.asOf + '.')
   console.log(
     'EFFR through ' + fedRows.at(-1)[0] + '. Federal Register through ' + usData.asOf + '.',

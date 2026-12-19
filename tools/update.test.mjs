@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { stageGenerated } from './stage.mjs'
-import { refreshSources } from './update.mjs'
+import { refreshReport, refreshSources } from './update.mjs'
 import { authorURL } from './writing.mjs'
 import { calendar } from './calendar.mjs'
 import { calendarName, syncCalendars } from './singles.mjs'
@@ -118,11 +118,19 @@ test('every combination of available sources updates only those sources', async 
       expected[field] = refreshed[field]
       failures--
     }
-    const { warnings, ...actual } = await refreshSources(prior, methods)
+    const snapshot = await refreshSources(prior, methods)
+    const { warnings, ...actual } = snapshot
     assert.deepEqual(actual, expected)
     assert.equal(warnings.length, failures)
+    const report = refreshReport(snapshot)
+    assert.equal(report.match(/Saved data/g)?.length ?? 0, failures)
+    assert.equal(report.match(/Verified/g)?.length ?? 0, sources.length - failures)
     assert.equal(
-      warnings.some((message) => message.startsWith('Alpaca unavailable')),
+      warnings.some(({ message }) => message.startsWith('Alpaca unavailable')),
+      expected.writing === prior.writing,
+    )
+    assert.equal(
+      report.includes('| Alpaca | ' + article.date + ' | Saved data |'),
       expected.writing === prior.writing,
     )
   }

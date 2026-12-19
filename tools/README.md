@@ -4,7 +4,9 @@ The profile combines six [native GitHub disclosures](https://docs.github.com/en/
 
 ## Automatic updates
 
-[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. The schedule requests a check at 23 minutes past each hour and extra checks at 04:04, 05:04, 22:04 and 23:04 UTC to cover local midnight in Ottawa, New York and Brussels. GitHub can [delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). These are dated snapshots. Opening a profile never queries the data providers.
+[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. It requests a check at 23 minutes past each hour. At 53 minutes past, it retries unless the latest completed run started within 40 minutes and verified all seven feeds. The retry also runs if GitHub cannot confirm the previous result. Extra checks at 04:04, 05:04, 22:04 and 23:04 UTC cover local midnight in Ottawa, New York and Brussels. GitHub can [delay or drop scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), including retries.
+
+Changes to the workflow, generator scripts or package files on `main` also trigger a refresh. The [run summaries](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml) show when the feeds were checked, the latest date for each source, any saved data used and the publication result. These are dated snapshots. Opening a profile never queries the data providers.
 
 Each source updates independently. The builder keeps the last verified date if a source fails. It removes deadlines that have already elapsed, even during a source outage. A total outage with no expirations fails the job. The workflow checks the output, stages only the generated section and its files, and skips publication if nothing changed or the branch has moved forward. Changes outside the profile markers are protected. Place personal Markdown above or below the two markers.
 
