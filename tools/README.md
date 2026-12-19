@@ -18,6 +18,8 @@ The source package is configured for salmad3/salmad3. Its calendar and CSV links
 
 ## Notes on trading systems
 
+The two newest articles appear directly beneath the heading. **Earlier notes** reveals up to eight more, independently of the country panels. Each 44px row keeps its 14px title and inline arrow at the same size across layouts. Compact labels preserve space for the diagrams. Every link retains the original headline as its accessible name.
+
 The builder takes the ten newest public posts from the [Alpaca author feed](https://alpaca.markets/api/learn/posts?author=danny&page=1&limit=10). The [author page](https://alpaca.markets/learn/author/danny) provides a fallback when its article list is complete. Incomplete responses leave the last verified list intact.
 
 The six original illustrations stay attached to their article URLs. For subsequent posts, the title and URL select two parts of a diagram in [trading-topics.mjs](trading-topics.mjs). A quote stream can feed a price signal, a risk check or a replay. The article URL also determines the spacing and timing. Unrecognized subjects get a variation on a text diagram. Each image has a matching still for readers who prefer reduced motion. The generator runs locally with no model or API key.

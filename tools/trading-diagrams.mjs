@@ -163,7 +163,7 @@ export function diagram(svg, { accent, axis, muted, faint, border, bg }, article
     '@keyframes ink{0%{stroke-dashoffset:100;opacity:0}1%{opacity:1}5%,8%{stroke-dashoffset:0;opacity:1}11%,100%{stroke-dashoffset:0;opacity:0}}' +
     '}</style>'
   const scale = w < 460 ? 0.7 : 1
-  const transform = 'scale(2) translate(0 ' + h / 2 + ') scale(' + scale + ') translate(0 -15)'
+  const transform = 'translate(0 ' + h / 2 + ') scale(' + scale + ') translate(0 -15)'
   return svg.replace(
     '</svg>',
     style +

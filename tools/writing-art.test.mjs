@@ -6,7 +6,7 @@ import { savedWriting, authorURL } from './writing.mjs'
 import { writingIndex } from './writing-art.mjs'
 
 test('each visible article has one direct link and a full accessible title before the data panels', () => {
-  const top = read('README.md').split('#### Canada')[0]
+  const top = read('README.md').split('<!-- profile:start -->')[1].split('#### Canada')[0]
   const { articles } = savedWriting()
   const out = Array.from(
     top.matchAll(/<a href="(https:\/\/alpaca\.markets\/learn\/[^"]+)"[^>]*>(.*?)<\/a>/gs),
@@ -25,10 +25,43 @@ test('each visible article has one direct link and a full accessible title befor
   assert.doesNotMatch(top, /writing-archive|Published on Alpaca Learn/)
   assert.equal(top.match(/<a href=/g)?.length, recent.length)
   assert.doesNotMatch(top, /<details name="brief"/)
+  assert.match(top, /^\s*#### Notes on trading systems\n/)
+  if (recent.length <= 2) {
+    assert.doesNotMatch(top, /<details|Earlier notes/)
+    return
+  }
   assert.equal(top.match(/<details>/g)?.length, 1)
-  assert.match(top, /<summary align="center" aria-label="Notes on trading systems">/)
-  assert.ok(
-    out.every((m) => m.index > top.indexOf('</summary>') && m.index < top.indexOf('</details>')),
+  assert.match(top, /<summary align="center" aria-label="Earlier notes">/)
+  assert.ok(out.slice(0, 2).every((m) => m.index < top.indexOf('<details>')))
+  for (const m of out.slice(2)) {
+    assert.ok(m.index > top.indexOf('</summary>') && m.index < top.indexOf('</details>'))
+  }
+})
+
+test('article labels stay at 14px with a 44px target and an adjacent arrow across layouts', () => {
+  const article = { title: 'H', url: 'https://alpaca.markets/learn/test-heading' }
+  const minWidths = [218, 322, 411, 509, 650]
+  writingIndex(
+    { articles: [article] },
+    (id, label, draw) => {
+      for (const [i, w] of sizes.entries()) {
+        const svg = draw(w)
+        assert.match(svg, /^<svg [^>]*width="100%" height="44"/)
+        const width = Number(
+          svg.match(/viewBox="0 0 (\d+) 44" preserveAspectRatio="xMinYMid meet"/)[1],
+        )
+        assert.ok(width <= minWidths[i])
+        // Flat ends on the first glyph give an exact cap height in CSS pixels.
+        const [, glyph, arrow] = svg.match(/<path [^>]* d="([^"]+)"\/>\s*<path [^>]* d="M([\d.]+)/)
+        const points = [...glyph.matchAll(/[ML]([\d.]+) ([\d.]+)/g)]
+        const ys = points.map((point) => Number(point[2]))
+        assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 10.08) < 0.05)
+        const gap = Number(arrow) - Math.max(...points.map((point) => Number(point[1])))
+        assert.ok(gap > 6 && gap < 11)
+      }
+      return label
+    },
+    (url, label) => label,
   )
 })
 
@@ -94,7 +127,14 @@ test('all five layouts show only the latest ten articles across year boundaries'
       links,
       articles.slice(0, Math.min(n, 10)).map((a) => a.url),
     )
-    assert.ok(view.startsWith('<details><summary'))
+    assert.ok(view.startsWith('#### Notes on trading systems'))
+    assert.equal(view.includes('<details>'), n > 2)
+    assert.equal(view.includes('Earlier notes'), n > 2)
+    const [direct, earlier = ''] = view.split('<details>')
+    for (const [i, post] of articles.slice(0, Math.min(n, 10)).entries()) {
+      assert.equal(direct.includes(post.title), i < 2)
+      assert.equal(earlier.includes(post.title), i >= 2)
+    }
     assert.ok(view.includes(articles[0].title))
   }
 })
