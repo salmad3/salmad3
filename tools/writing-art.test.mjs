@@ -14,13 +14,16 @@ test('each visible article has one direct link and a full accessible title befor
   const recent = articles.slice(0, 6)
   assert.deepEqual(
     out.map((m) => m[1]),
-    [...recent.map((a) => a.url), authorURL],
+    recent.map((a) => a.url),
   )
   for (const [i, a] of recent.entries()) {
     const title = a.title.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
     assert.ok(out[i][0].includes('title="' + title + '"'))
     assert.ok(out[i][2].includes('alt="' + title + '"'))
   }
+  assert.equal(top.includes(authorURL), false)
+  assert.doesNotMatch(top, /writing-archive|Published on Alpaca Learn/)
+  assert.equal(top.match(/<a href=/g)?.length, recent.length)
   assert.doesNotMatch(top, /<details name="brief"/)
   assert.equal(top.match(/<details>/g)?.length, 1)
   assert.match(top, /<summary align="center" aria-label="Notes on trading systems">/)
@@ -48,11 +51,10 @@ test('publication dates and counts never change the artwork or disclosure labels
         return label
       },
       (url, alt, title) => {
-        if (url !== authorURL) {
-          const post = articles.find((a) => a.url === url)
-          assert.equal(alt, post.title)
-          assert.equal(title, post.title)
-        }
+        assert.notEqual(url, authorURL)
+        const post = articles.find((a) => a.url === url)
+        assert.equal(alt, post.title)
+        assert.equal(title, post.title)
         return alt
       },
     )
@@ -69,7 +71,7 @@ test('publication dates and counts never change the artwork or disclosure labels
   for (const [key, svg] of shorter.art) assert.deepEqual(svg, full.art.get(key))
 })
 
-test('new articles and year boundaries fit all five layouts without losing the archive', () => {
+test('all five layouts show only the latest six articles across year boundaries', () => {
   const articles = Array.from({ length: 7 }, (_, i) => ({
     title: 'A long title '.repeat(17).trim() + i,
     date: i === 0 ? '2027-01-01' : '2026-12-' + (30 - i),
@@ -88,8 +90,32 @@ test('new articles and year boundaries fit all five layouts without losing the a
         return content
       },
     )
-    assert.deepEqual(links, [...articles.slice(0, Math.min(n, 6)).map((a) => a.url), authorURL])
+    assert.deepEqual(
+      links,
+      articles.slice(0, Math.min(n, 6)).map((a) => a.url),
+    )
     assert.ok(view.startsWith('<details><summary'))
     assert.ok(view.includes(articles[0].title))
+  }
+})
+
+test('trading diagrams animate separately and each breakpoint includes a real still', () => {
+  const { articles } = savedWriting()
+  const doc = read('README.md')
+  for (const post of articles.slice(0, 6)) {
+    const id = post.url.split('/').at(-1)
+    for (const w of sizes) {
+      const stem = 'assets/writing-post-' + id + '-' + w
+      const source = read(stem + '.svg')
+      const still = read(stem + '-still.svg')
+      assert.ok(doc.includes(stem + '-still.svg') && doc.includes(stem + '.svg'))
+      assert.match(source, /@media \(prefers-reduced-motion: no-preference\)/)
+      assert.match(source, /animation:.*infinite/)
+      assert.doesNotMatch(still, /@keyframes|animation:|<animate/)
+      assert.equal(
+        source.replace(/<style>@media \(prefers-reduced-motion:[^]*?<\/style>/, ''),
+        still,
+      )
+    }
   }
 })
