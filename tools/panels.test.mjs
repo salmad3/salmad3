@@ -61,7 +61,9 @@ test('each referenced image is self-contained, adaptive and has a real still whe
   assert.ok(paths.size >= 30)
   for (const path of paths) {
     const svg = read(path)
-    assert.ok(svg.includes('prefers-color-scheme: dark'))
+    const fallback = svg.indexOf('@supports (-webkit-nbsp-mode:space)')
+    const themed = svg.indexOf('@media (prefers-color-scheme: dark)')
+    assert.ok(fallback >= 0 && fallback < themed, path)
     assert.doesNotMatch(svg, /<(script|image|foreignObject|a|text)\b|\bhref=|NaN|Infinity/i)
     if (path.includes('-still')) assert.doesNotMatch(svg, /animation|@keyframes/)
     if (

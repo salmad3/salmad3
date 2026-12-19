@@ -65,7 +65,7 @@ function chart(name, alt, draw) {
 }
 
 // Older WebKit can paint an embedded SVG with the light palette even on a
-// dark page. Keep the new panel legible in those engines. The normal dark
+// dark page. Keep the profile legible in those engines. The normal dark
 // rule follows this fallback so a working theme signal always wins.
 function webkitFallback() {
   const { ink, muted, axis, accent, grid } = palette(false)
@@ -88,10 +88,12 @@ function webkitFallback() {
   )
 }
 
+const fallback = webkitFallback()
+
 // Let GitHub's color-scheme select the palette inside the embedded SVG. Its
 // themed-picture component can replace compound media conditions entirely.
 // Width and motion are selected by the page, which knows both accurately.
-function adaptive(svg, fallback = '') {
+function adaptive(svg) {
   const light = palette(false),
     dark = palette(true)
   const colors = Object.fromEntries(Object.keys(light).map((k) => [light[k], dark[k]]))
@@ -128,7 +130,7 @@ function picture(name, alt, draw, width = '92%', motion = false, layouts = queri
         .join(' and ')
       const path = 'assets/' + name + '-' + size + (still ? '-still' : '') + '.svg'
       if (!stored.has(path)) {
-        const svg = adaptive(draw(size), name.startsWith('stablecoin') ? webkitFallback() : '')
+        const svg = adaptive(draw(size))
         writeFileSync(
           destination + path,
           still

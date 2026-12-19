@@ -5,4 +5,4 @@
 	<path fill="none" stroke="#505863" stroke-width="1.05" stroke-miterlimit="10" transform="scale(2 2)" d="M145.5 21.78L152.5 14.78"/>
 	<path fill="none" stroke="#505863" stroke-width="1.05" stroke-miterlimit="10" transform="scale(2 2)" d="M146 14.78L153 14.78"/>
 	<path fill="none" stroke="#505863" stroke-width="1.05" stroke-miterlimit="10" transform="scale(2 2)" d="M152.5 14.78L152.5 21.28"/>
-<style>@media (prefers-color-scheme: dark){[fill="#505863"]{fill:#bdc6d1}[stroke="#505863"]{stroke:#bdc6d1}}</style></svg>
+<style>@supports (-webkit-nbsp-mode:space) and (not (color:contrast-color(black))){[stroke="#13171e" i]{stroke:#767b83}[fill="#13171e" i]{fill:#767b83}[stroke="#57616c" i]{stroke:#747d86}[fill="#57616c" i]{fill:#747d86}[stroke="#505863" i]{stroke:#737c86}[fill="#505863" i]{fill:#737c86}[stroke="#aa4318" i]{stroke:#bf5f29}[fill="#aa4318" i]{fill:#bf5f29}[stroke="#e0e4e9" i]{stroke:#717b873f}[fill="#e0e4e9" i]{fill:#717b873f}}</style><style>@media (prefers-color-scheme: dark){[fill="#505863"]{fill:#bdc6d1}[stroke="#505863"]{stroke:#bdc6d1}}</style></svg>
