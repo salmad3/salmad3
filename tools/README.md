@@ -18,7 +18,7 @@ The source package is configured for salmad3/salmad3. Its calendar and CSV links
 
 ## Notes on trading systems
 
-The two newest articles appear directly beneath the heading. **Earlier notes** reveals up to eight more, independently of the country panels. Each 44px row keeps its 14px title and inline arrow at the same size across layouts. Compact labels preserve space for the diagrams. Every link retains the original headline as its accessible name.
+Articles appear in one list, newest first. Each 44px row keeps its 14px title and inline arrow at the same size across layouts. Compact labels preserve space for the diagrams. Every link retains the original headline as its accessible name.
 
 The builder takes the ten newest public posts from the [Alpaca author feed](https://alpaca.markets/api/learn/posts?author=danny&page=1&limit=10). The [author page](https://alpaca.markets/learn/author/danny) provides a fallback when its article list is complete. Incomplete responses leave the last verified list intact.
 

@@ -5,7 +5,7 @@ import { read } from './data.mjs'
 import { savedWriting, authorURL } from './writing.mjs'
 import { writingIndex } from './writing-art.mjs'
 
-test('each visible article has one direct link and a full accessible title before the data panels', () => {
+test('all articles appear in one list with direct links and full accessible titles', () => {
   const top = read('README.md').split('<!-- profile:start -->')[1].split('#### Canada')[0]
   const { articles } = savedWriting()
   const out = Array.from(
@@ -24,18 +24,10 @@ test('each visible article has one direct link and a full accessible title befor
   assert.equal(top.includes(authorURL), false)
   assert.doesNotMatch(top, /writing-archive|Published on Alpaca Learn/)
   assert.equal(top.match(/<a href=/g)?.length, recent.length)
-  assert.doesNotMatch(top, /<details name="brief"/)
-  assert.match(top, /^\s*#### Notes on trading systems\n/)
-  if (recent.length <= 2) {
-    assert.doesNotMatch(top, /<details|Earlier notes/)
-    return
-  }
-  assert.equal(top.match(/<details>/g)?.length, 1)
-  assert.match(top, /<summary align="center" aria-label="Earlier notes">/)
-  assert.ok(out.slice(0, 2).every((m) => m.index < top.indexOf('<details>')))
-  for (const m of out.slice(2)) {
-    assert.ok(m.index > top.indexOf('</summary>') && m.index < top.indexOf('</details>'))
-  }
+  assert.match(top, /^\s*#### Notes on trading systems\n\n<div align="center">/)
+  assert.doesNotMatch(top, /<details|<summary|Earlier notes|writing-index-/)
+  assert.equal(top.match(/<div /g)?.length, 1)
+  assert.equal(top.split('<br>').length, recent.length)
 })
 
 test('article labels stay at 14px with a 44px target and an adjacent arrow across layouts', () => {
@@ -65,7 +57,7 @@ test('article labels stay at 14px with a 44px target and an adjacent arrow acros
   )
 })
 
-test('publication dates and counts never change the artwork or disclosure labels', () => {
+test('publication dates stay hidden and list length does not change article artwork', () => {
   // SVG lettering is converted to paths. Compare drawings as well as accessible names.
   const posts = Array.from({ length: 6 }, (_, i) => ({
     title: 'Trading APIs in 2026, part ' + (i + 1),
@@ -91,16 +83,12 @@ test('publication dates and counts never change the artwork or disclosure labels
         return alt
       },
     )
-    const summary = markup.match(/<summary\b[^>]*>.*?<\/summary>/s)?.[0]
-    assert.ok(summary)
-    assert.doesNotMatch(summary, /\d/)
-    return { art, summary }
+    return { art, markup }
   }
   const full = render(posts)
   const shifted = posts.map((a, i) => ({ ...a, date: i ? '2026-12-31' : '2027-01-01' }))
   assert.deepEqual(render(shifted), full)
   const shorter = render(posts.slice(0, 3))
-  assert.equal(shorter.summary, full.summary)
   for (const [key, svg] of shorter.art) assert.deepEqual(svg, full.art.get(key))
 })
 
@@ -123,19 +111,15 @@ test('all five layouts show only the latest ten articles across year boundaries'
         return content
       },
     )
+    const expected = articles.slice(0, Math.min(n, 10))
     assert.deepEqual(
       links,
-      articles.slice(0, Math.min(n, 10)).map((a) => a.url),
+      expected.map((post) => post.url),
     )
     assert.ok(view.startsWith('#### Notes on trading systems'))
-    assert.equal(view.includes('<details>'), n > 2)
-    assert.equal(view.includes('Earlier notes'), n > 2)
-    const [direct, earlier = ''] = view.split('<details>')
-    for (const [i, post] of articles.slice(0, Math.min(n, 10)).entries()) {
-      assert.equal(direct.includes(post.title), i < 2)
-      assert.equal(earlier.includes(post.title), i >= 2)
-    }
-    assert.ok(view.includes(articles[0].title))
+    assert.doesNotMatch(view, /<details|<summary|Earlier notes/)
+    assert.equal(view.split('<br>').length, expected.length)
+    for (const post of expected) assert.ok(view.includes(post.title))
   }
 })
 

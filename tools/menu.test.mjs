@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { read, saved } from './data.mjs'
-import { menuHeading, rateSummary, sizes, sourceNote } from './panels.mjs'
+import { rateSummary, sizes, sourceNote } from './panels.mjs'
 
 test('every disclosure has a fixed-height label and a minimum 44px target', () => {
   const menus = [...read('README.md').matchAll(/<summary [^>]*>(.*?)<\/summary>/g)]
@@ -28,7 +28,6 @@ test('14px Instrument Sans labels keep the same cap height at every width', () =
     assert.ok(Math.abs(Math.max(...y) - Math.min(...y) - 10.08) < 0.05)
   }
   const history = saved()
-  check(menuHeading('H'))
   for (const w of [220, ...sizes]) check(rateSummary(history, w, false, 'H'))
   for (const w of sizes) check(sourceNote(w, '28 May 2027', 'H'))
 })

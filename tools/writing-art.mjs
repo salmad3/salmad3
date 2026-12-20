@@ -2,11 +2,8 @@ import { writingLimit } from './writing.mjs'
 import { diagram } from './trading-diagrams.mjs'
 import { surface } from './draw.mjs'
 import { fit } from './docket-art.mjs'
-import { arrow, column, frame, menuHeading } from './panels.mjs'
+import { arrow, column, frame } from './panels.mjs'
 
-const heading = 'Notes on trading systems'
-const earlier = 'Earlier notes'
-const visible = 2
 const slug = ({ url }) => url.split('/').at(-1)
 
 // Minimum available image width in each GitHub layout, including the sidebar.
@@ -94,18 +91,9 @@ export function writingIndex({ articles }, picture, link) {
       article.title,
     ),
   )
-  const group = (items) => '<div align="center">&emsp;' + items.join('<br>\n&emsp;') + '</div>'
-  const first = '#### ' + heading + '\n\n' + group(rows.slice(0, visible))
-  if (rows.length <= visible) return first
-
   return (
-    first +
-    '\n\n<details><summary align="center" aria-label="' +
-    earlier +
-    '">' +
-    picture('writing-index', earlier, () => menuHeading(earlier)) +
-    '</summary>\n\n' +
-    group(rows.slice(visible)) +
-    '\n\n</details>'
+    '#### Notes on trading systems\n\n<div align="center">&emsp;' +
+    rows.join('<br>\n&emsp;') +
+    '</div>'
   )
 }

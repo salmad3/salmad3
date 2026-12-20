@@ -75,10 +75,6 @@ function headingColumn(label, h, width) {
   return column(s)
 }
 
-export function menuHeading(label) {
-  return frame(44, headingColumn(label, 44, 210))
-}
-
 const motion = `<style>
 @media (prefers-reduced-motion: no-preference) {
   .trace { stroke-dasharray:1 1; animation: draw .94s cubic-bezier(.24,.62,.28,1) both }
