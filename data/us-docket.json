@@ -1,59 +1,8 @@
 {
   "source": "https://www.govinfo.gov/app/collection/fr",
-  "api": "https://www.federalregister.gov/api/v1/documents.json?per_page=250&conditions%5Btype%5D%5B%5D=PRORULE&conditions%5Bpublication_date%5D%5Blte%5D=2026-12-21&conditions%5Bcomment_date%5D%5Bgte%5D=2026-12-21&conditions%5Bagencies%5D%5B%5D=federal-reserve-system&conditions%5Bagencies%5D%5B%5D=federal-deposit-insurance-corporation&conditions%5Bagencies%5D%5B%5D=comptroller-of-the-currency&conditions%5Bagencies%5D%5B%5D=securities-and-exchange-commission&conditions%5Bagencies%5D%5B%5D=commodity-futures-trading-commission&conditions%5Bagencies%5D%5B%5D=consumer-financial-protection-bureau&conditions%5Bagencies%5D%5B%5D=national-credit-union-administration&fields%5B%5D=title&fields%5B%5D=type&fields%5B%5D=action&fields%5B%5D=document_number&fields%5B%5D=publication_date&fields%5B%5D=comments_close_on&fields%5B%5D=pdf_url&fields%5B%5D=agencies&fields%5B%5D=dates&fields%5B%5D=citation&fields%5B%5D=regulation_id_numbers",
-  "asOf": "2026-12-21",
+  "api": "https://www.federalregister.gov/api/v1/documents.json?per_page=250&conditions%5Btype%5D%5B%5D=PRORULE&conditions%5Bpublication_date%5D%5Blte%5D=2026-12-22&conditions%5Bcomment_date%5D%5Bgte%5D=2026-12-22&conditions%5Bagencies%5D%5B%5D=federal-reserve-system&conditions%5Bagencies%5D%5B%5D=federal-deposit-insurance-corporation&conditions%5Bagencies%5D%5B%5D=comptroller-of-the-currency&conditions%5Bagencies%5D%5B%5D=securities-and-exchange-commission&conditions%5Bagencies%5D%5B%5D=commodity-futures-trading-commission&conditions%5Bagencies%5D%5B%5D=consumer-financial-protection-bureau&conditions%5Bagencies%5D%5B%5D=national-credit-union-administration&fields%5B%5D=title&fields%5B%5D=type&fields%5B%5D=action&fields%5B%5D=document_number&fields%5B%5D=publication_date&fields%5B%5D=comments_close_on&fields%5B%5D=pdf_url&fields%5B%5D=agencies&fields%5B%5D=dates&fields%5B%5D=citation&fields%5B%5D=regulation_id_numbers",
+  "asOf": "2026-12-22",
   "events": [
-    {
-      "id": "2026-21508",
-      "agency": "NCUA",
-      "title": "Conversion to State-Chartered Credit Union",
-      "opens": "2026-10-21",
-      "closes": "2026-12-21",
-      "citation": "91 FR 66534",
-      "rins": [
-        "3133-AG26"
-      ],
-      "noticeId": "2026-21508",
-      "published": "2026-10-21",
-      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21508.htm",
-      "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21508.htm",
-      "updated": "2026-12-19T12:35:14.440Z",
-      "sequence": 0
-    },
-    {
-      "id": "2026-21509",
-      "agency": "NCUA",
-      "title": "Nonconforming Investment Special Reserve",
-      "opens": "2026-10-21",
-      "closes": "2026-12-21",
-      "citation": "91 FR 66532",
-      "rins": [
-        "3133-AG21"
-      ],
-      "noticeId": "2026-21509",
-      "published": "2026-10-21",
-      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21509.htm",
-      "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21509.htm",
-      "updated": "2026-12-19T12:35:14.440Z",
-      "sequence": 0
-    },
-    {
-      "id": "2026-21512",
-      "agency": "NCUA",
-      "title": "Notification to Members/Shareholders",
-      "opens": "2026-10-21",
-      "closes": "2026-12-21",
-      "citation": "91 FR 66537",
-      "rins": [
-        "3133-AG24"
-      ],
-      "noticeId": "2026-21512",
-      "published": "2026-10-21",
-      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21512.htm",
-      "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-21/html/2026-21512.htm",
-      "updated": "2026-12-19T12:35:14.440Z",
-      "sequence": 0
-    },
     {
       "id": "2026-23555",
       "agency": "SEC",
