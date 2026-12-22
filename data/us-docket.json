@@ -155,6 +155,23 @@
       "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25756.htm",
       "updated": "2026-12-19T12:35:14.440Z",
       "sequence": 0
+    },
+    {
+      "id": "2026-25986",
+      "agency": "Fed",
+      "title": "Updates to Regulatory Thresholds",
+      "opens": "2026-12-22",
+      "closes": "2027-02-22",
+      "citation": "91 FR 84974",
+      "rins": [
+        "7100-AH40"
+      ],
+      "noticeId": "2026-25986",
+      "published": "2026-12-22",
+      "originalUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-22/html/2026-25986.htm",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-22/html/2026-25986.htm",
+      "updated": "2026-12-22T11:09:21.326Z",
+      "sequence": 0
     }
   ]
 }

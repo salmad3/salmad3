@@ -130,4 +130,17 @@ DESCRIPTION:Public comment date. Check the notice for filing instructions a
  026-25756.htm
 URL:https://www.govinfo.gov/content/pkg/FR-2026-12-17/html/2026-25756.htm
 END:VEVENT
+BEGIN:VEVENT
+UID:fr-2026-25986@salmad3.github.io
+DTSTAMP:20261222T110921Z
+LAST-MODIFIED:20261222T110921Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270222
+SUMMARY:Fed comments due — Updates to Regulatory Thresholds
+TRANSP:TRANSPARENT
+DESCRIPTION:Public comment date. Check the notice for filing instructions a
+ nd cutoff times.\nhttps://www.govinfo.gov/content/pkg/FR-2026-12-22/html/2
+ 026-25986.htm
+URL:https://www.govinfo.gov/content/pkg/FR-2026-12-22/html/2026-25986.htm
+END:VEVENT
 END:VCALENDAR
