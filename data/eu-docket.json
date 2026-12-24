@@ -4,7 +4,7 @@
     "ESMA": "https://www.esma.europa.eu/press-news/consultations",
     "EBA": "https://www.eba.europa.eu/publications-and-media/consultations"
   },
-  "asOf": "2026-12-20",
+  "asOf": "2026-12-24",
   "events": [
     {
       "id": "eba-766e0af84064167f",
@@ -78,6 +78,16 @@
       "sequence": 0
     },
     {
+      "id": "esma-1d83d104f14666ef",
+      "agency": "ESMA",
+      "title": "Consultation on the resolution college functioning and content of resolution plans",
+      "opens": "2026-12-21",
+      "closes": "2027-02-19",
+      "url": "https://www.esma.europa.eu/press-news/consultations/consultation-resolution-college-functioning-and-content-resolution-plans",
+      "updated": "2026-12-24T03:28:05.623Z",
+      "sequence": 0
+    },
+    {
       "id": "eba-328fdf6bc7b8e6ee",
       "agency": "EBA",
       "title": "Consultation on Regulatory Technical Standards on methodology to estimate P2 and CBR for setting MREL requirements",
@@ -85,6 +95,16 @@
       "closes": "2027-03-15",
       "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-regulatory-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel",
       "updated": "2026-12-19T17:13:36.747Z",
+      "sequence": 0
+    },
+    {
+      "id": "eba-d3eb781a5e605c82",
+      "agency": "EBA",
+      "title": "Consultation on amending Regulatory Technical Standards on own funds and eligible liabilities",
+      "opens": "2026-12-22",
+      "closes": "2027-03-19",
+      "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-amending-regulatory-technical-standards-own-funds-and-eligible-liabilities",
+      "updated": "2026-12-24T03:28:05.623Z",
       "sequence": 0
     }
   ]

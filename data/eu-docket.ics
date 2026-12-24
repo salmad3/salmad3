@@ -112,6 +112,21 @@ URL:https://www.esma.europa.eu/press-news/consultations/consultation-csdr-g
  uidelines-csd-participants-default-rules-and-procedures
 END:VEVENT
 BEGIN:VEVENT
+UID:esma-1d83d104f14666ef@salmad3.github.io
+DTSTAMP:20261224T032805Z
+LAST-MODIFIED:20261224T032805Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270219
+SUMMARY:ESMA consultation closes — Consultation on the resolution college
+  functioning and content of resolution plans
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.esma.europa.eu/press-news/consultations/consultation-resolution-c
+ ollege-functioning-and-content-resolution-plans
+URL:https://www.esma.europa.eu/press-news/consultations/consultation-resolu
+ tion-college-functioning-and-content-resolution-plans
+END:VEVENT
+BEGIN:VEVENT
 UID:eba-328fdf6bc7b8e6ee@salmad3.github.io
 DTSTAMP:20261219T171336Z
 LAST-MODIFIED:20261219T171336Z
@@ -126,5 +141,20 @@ DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
  ry-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel
 URL:https://www.eba.europa.eu/publications-and-media/events/consultation-re
  gulatory-technical-standards-methodology-estimate-p2-and-cbr-setting-mrel
+END:VEVENT
+BEGIN:VEVENT
+UID:eba-d3eb781a5e605c82@salmad3.github.io
+DTSTAMP:20261224T032805Z
+LAST-MODIFIED:20261224T032805Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270319
+SUMMARY:EBA consultation closes — Consultation on amending Regulatory Tec
+ hnical Standards on own funds and eligible liabilities
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-amending
+ -regulatory-technical-standards-own-funds-and-eligible-liabilities
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-am
+ ending-regulatory-technical-standards-own-funds-and-eligible-liabilities
 END:VEVENT
 END:VCALENDAR

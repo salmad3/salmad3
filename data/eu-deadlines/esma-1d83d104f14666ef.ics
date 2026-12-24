@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:esma-1d83d104f14666ef@salmad3.github.io
+DTSTAMP:20261224T032805Z
+LAST-MODIFIED:20261224T032805Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270219
+SUMMARY:ESMA consultation closes — Consultation on the resolution college
+  functioning and content of resolution plans
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.esma.europa.eu/press-news/consultations/consultation-resolution-c
+ ollege-functioning-and-content-resolution-plans
+URL:https://www.esma.europa.eu/press-news/consultations/consultation-resolu
+ tion-college-functioning-and-content-resolution-plans
+END:VEVENT
+END:VCALENDAR

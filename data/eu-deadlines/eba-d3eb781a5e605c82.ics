@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//salmad3//EU financial consultation dates//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:EU financial consultation dates
+BEGIN:VEVENT
+UID:eba-d3eb781a5e605c82@salmad3.github.io
+DTSTAMP:20261224T032805Z
+LAST-MODIFIED:20261224T032805Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20270319
+SUMMARY:EBA consultation closes — Consultation on amending Regulatory Tec
+ hnical Standards on own funds and eligible liabilities
+TRANSP:TRANSPARENT
+DESCRIPTION:Check the notice for filing instructions and cutoff times.\nhtt
+ ps://www.eba.europa.eu/publications-and-media/events/consultation-amending
+ -regulatory-technical-standards-own-funds-and-eligible-liabilities
+URL:https://www.eba.europa.eu/publications-and-media/events/consultation-am
+ ending-regulatory-technical-standards-own-funds-and-eligible-liabilities
+END:VEVENT
+END:VCALENDAR
