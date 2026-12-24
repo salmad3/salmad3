@@ -1,17 +1,7 @@
 {
   "source": "https://gazette.gc.ca/consult/consult2-eng.html",
-  "asOf": "2026-12-23",
+  "asOf": "2026-12-24",
   "events": [
-    {
-      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-10-24/html/reg1-eng.html",
-      "title": "Stablecoin Regulations",
-      "opens": "2026-10-24",
-      "closes": "2026-12-23",
-      "time": "23:59 EST",
-      "deadline": "2026-12-24T04:59:00.000Z",
-      "updated": "2026-12-19T00:16:23.731Z",
-      "sequence": 0
-    },
     {
       "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-11-28/html/reg1-eng.html",
       "title": "Regulations Amending Certain Regulations Made Under the Customs Act",
