@@ -4,7 +4,11 @@
     "ESMA": "https://www.esma.europa.eu/press-news/consultations",
     "EBA": "https://www.eba.europa.eu/publications-and-media/consultations"
   },
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-25",
+  "checked": {
+    "ESMA": "2026-12-25",
+    "EBA": "2026-12-25"
+  },
   "events": [
     {
       "id": "eba-766e0af84064167f",
