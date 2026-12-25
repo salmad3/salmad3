@@ -126,4 +126,4 @@ jobs:
           exit 1
       - name: Record complete refresh
         if: steps.refresh.outputs.verified == 'true' && steps.publish.outputs.superseded != 'true'
-        run: echo "All ten feeds verified." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "All feeds verified." >> "$GITHUB_STEP_SUMMARY"

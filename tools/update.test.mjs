@@ -1,4 +1,5 @@
 import {
+  ListingError,
   snapshot as euSnapshot,
   calendarName as euName,
   calendar as euCalendar,
@@ -53,20 +54,25 @@ const article = {
   title: 'Trading API',
   url: 'https://alpaca.markets/learn/trading-api',
 }
-function euProposal(id) {
-  return euSnapshot(
-    [
-      {
-        agency: 'EBA',
-        title: 'Consultation on ' + id,
-        opens: '2026-12-17',
-        closes: '2027-01-02',
-        url: 'https://www.eba.europa.eu/publications-and-media/events/' + id,
-      },
-    ],
-    new Date('2026-12-19T12:00Z'),
+const euRecord = (agency, id) => ({
+  agency,
+  title: 'Consultation on ' + id,
+  opens: '2026-12-17',
+  closes: '2027-01-02',
+  url:
+    (agency === 'EBA'
+      ? 'https://www.eba.europa.eu/publications-and-media/events/'
+      : 'https://www.esma.europa.eu/press-news/consultations/') + id,
+})
+const euProposal = (id) =>
+  euSnapshot([euRecord('EBA', id), euRecord('ESMA', 'clearing')], new Date('2026-12-19T12:00Z'))
+const euRefresh = (agency) =>
+  euSnapshot(
+    [euRecord(agency, 'markets')],
+    new Date('2026-12-20T12:00Z'),
+    prior.euData,
+    [agency],
   )
-}
 const issuer = (symbol, date) => ({ symbol, observations: [{ date }] })
 const chainSnapshot = (date) => ({ date, checkedAt: date + 'T18:00:00.000Z' })
 const prior = {
@@ -90,7 +96,8 @@ const offline = {
   fedRates: fail,
   usNotices: fail,
   euRates: fail,
-  euNotices: fail,
+  eba: fail,
+  esma: fail,
   articles: fail,
   qcad: fail,
   cadd: fail,
@@ -99,7 +106,8 @@ const offline = {
 
 test('every combination of available sources updates only those sources', async () => {
   const refreshed = {
-    euData: euProposal('markets'),
+    eba: euRefresh('EBA'),
+    esma: euRefresh('ESMA'),
     euRows: [['2026-12-18', 250, 244.4]],
     rows: [['2026-12-18', 275, 274]],
     data: { ...original, asOf: '2026-12-20' },
@@ -116,7 +124,8 @@ test('every combination of available sources updates only those sources', async 
     ['fedRates', 'fedRows'],
     ['usNotices', 'usData'],
     ['euRates', 'euRows'],
-    ['euNotices', 'euData'],
+    ['eba', 'eba'],
+    ['esma', 'esma'],
     ['articles', 'writing'],
     ['qcad', 'qcad'],
     ['cadd', 'cadd'],
@@ -134,7 +143,19 @@ test('every combination of available sources updates only those sources', async 
     }
     const snapshot = await refreshSources(prior, methods)
     const { warnings, ...actual } = snapshot
-    assert.deepEqual(actual, expected)
+    const { eba, esma, ...rest } = expected
+    const { euData, ...others } = actual
+    const { euData: saved, ...fixed } = rest
+    assert.deepEqual(others, fixed)
+    for (const [agency, latest] of [
+      ['EBA', eba],
+      ['ESMA', esma],
+    ]) {
+      const own = (docket) => docket.events.filter((e) => e.agency === agency)
+      assert.deepEqual(own(euData), own(latest ?? saved))
+      assert.equal(euData.checked[agency], latest ? '2026-12-20' : '2026-12-19')
+    }
+    assert.equal(euData.asOf, eba && esma ? '2026-12-20' : '2026-12-19')
     assert.equal(warnings.length, failures)
     for (const key of ['qcad', 'cadd', 'supply']) assert.equal(snapshot[key], expected[key])
     const report = refreshReport(snapshot)
@@ -169,14 +190,14 @@ test('a total outage can still retire U.S. calendar days and Canadian cutoff tim
     refreshSources(snapshot, { ...offline, now: new Date(timestamp) })
   await assert.rejects(run(prior, '2026-12-22T04:59:59Z'), /No public source/)
   const first = await run(prior, '2026-12-22T05:00:00Z')
-  assert.equal(first.warnings.length, 10)
+  assert.equal(first.warnings.length, 11)
   assert.equal(first.usData.asOf, prior.usData.asOf)
   assert.equal(first.usData.expiredOffline, true)
   assert.deepEqual(first.usData.events, [])
   assert.equal(first.data, original)
   await assert.rejects(run(first, '2026-12-24T04:58:59Z'), /No public source/)
   const result = await run(first, original.events[0].deadline)
-  assert.equal(result.warnings.length, 10)
+  assert.equal(result.warnings.length, 11)
   assert.equal(result.qcad, prior.qcad)
   assert.equal(result.cadd, prior.cadd)
   assert.equal(result.supply, prior.supply)
@@ -423,6 +444,22 @@ test('the report distinguishes report age from fetch time and does not echo untr
   assert.match(report, /missing PDF reader/)
   assert.match(report, /2026-12-19 18:00 UTC/)
   assert.doesNotMatch(report, /injected|unsafe/)
+})
+
+test('a rejected EU listing names the authority and the failed check', async () => {
+  const next = await refreshSources(prior, {
+    ...offline,
+    now: new Date('2026-12-20T12:00Z'),
+    eba: async () => euRefresh('EBA'),
+    esma: async () => {
+      throw new ListingError('ESMA partial results')
+    },
+  })
+  const report = refreshReport(next)
+  assert.match(report, /\| EBA \| 2026-12-20 \| Verified \|/)
+  assert.match(report, /\| ESMA \| 2026-12-19 \| Saved data \|/)
+  assert.match(report, /ESMA unavailable \(failed check: ESMA partial results\)/)
+  assert.match(report, /Keeping unexpired entries from 2026-12-19/)
 })
 
 test('a changed issuer contract set blocks publication of old-set totals only on confirmed drift', async () => {

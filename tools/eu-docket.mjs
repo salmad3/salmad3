@@ -20,8 +20,16 @@ const validDay = (d) =>
   /^\d{4}-\d\d-\d\d$/.test(d) &&
   Number.isFinite(Date.parse(d)) &&
   new Date(d).toISOString().slice(0, 10) === d
+// The failed check is always one of the fixed descriptions below, never page text,
+// so it is safe to publish in a run summary.
+export class ListingError extends Error {
+  constructor(what) {
+    super('Invalid EU consultation ' + what)
+    this.failedCheck = what
+  }
+}
 function check(ok, what) {
-  if (!ok) throw Error('Invalid EU consultation ' + what)
+  if (!ok) throw new ListingError(what)
 }
 
 function identifier(agency, url) {
@@ -101,11 +109,19 @@ function validateEvent(e) {
   )
 }
 
+// Each authority keeps its own verification date. Snapshots saved before that
+// was recorded used one date for both.
+const verified = (d) =>
+  Object.fromEntries(Object.keys(sources).map((agency) => [agency, d.checked?.[agency] ?? d.asOf]))
+const oldest = (checked) => Object.values(checked).sort()[0]
+
 export function validateDocket(d) {
+  const checked = verified(d)
   check(
     d.source === source &&
       Object.entries(sources).every(([k, v]) => d.sources?.[k] === v) &&
-      validDay(d.asOf),
+      Object.values(checked).every(validDay) &&
+      d.asOf === oldest(checked),
     'source',
   )
   check(
@@ -115,7 +131,9 @@ export function validateDocket(d) {
   for (const [i, e] of d.events.entries()) {
     validateEvent(e)
     check(
-      e.opens <= d.asOf && d.asOf <= e.closes && (!i || order(d.events[i - 1], e) < 0),
+      e.opens <= checked[e.agency] &&
+        checked[e.agency] <= e.closes &&
+        (!i || order(d.events[i - 1], e) < 0),
       'order or window',
     )
   }
@@ -126,11 +144,29 @@ export const savedEuDocket = () =>
     JSON.parse(readFileSync(new URL('../data/eu-docket.json', import.meta.url), 'utf8')),
   )
 
-export function snapshot(records, now = new Date(), prior = null) {
+// Entries from an authority outside this check stay as last verified until they close.
+export function snapshot(
+  records,
+  now = new Date(),
+  prior = null,
+  agencies = Object.keys(sources),
+) {
   const asOf = brussels.format(now)
-  if (prior) check(validateDocket(prior).asOf <= asOf, 'rollback')
+  const last = prior ? verified(validateDocket(prior)) : {}
+  check(
+    Object.values(last).every((day) => day <= asOf),
+    'rollback',
+  )
+  const checked = { ...last, ...Object.fromEntries(agencies.map((agency) => [agency, asOf])) }
+  check(
+    Object.keys(sources).every((agency) => checked[agency]) &&
+      records.every((r) => agencies.includes(r.agency)),
+    'authority',
+  )
   const previous = new Map((prior?.events || []).map((e) => [e.id, e]))
-  const events = []
+  const events = (prior?.events || []).filter(
+    (e) => !agencies.includes(e.agency) && asOf <= e.closes,
+  )
   for (const { agency, opens, closes, title, url } of records) {
     const id = identifier(agency, url)
     const item = { id, agency, title, opens, closes, url }
@@ -152,14 +188,37 @@ export function snapshot(records, now = new Date(), prior = null) {
     validateEvent(event)
     if (opens <= asOf && asOf <= closes) events.push(event)
   }
-  for (const agency of Object.keys(sources)) {
+  for (const agency of agencies) {
     if (prior?.events.some((e) => e.agency === agency && asOf <= e.closes))
       check(
         events.some((e) => e.agency === agency),
         'disappearance of active ' + agency + ' entries',
       )
   }
-  return validateDocket({ source, sources, asOf, events: events.sort(order) })
+  return validateDocket({
+    source,
+    sources,
+    asOf: oldest(checked),
+    checked,
+    events: events.sort(order),
+  })
+}
+
+// Combine separate checks of the same saved snapshot. The page prints one date,
+// so it uses the older of the two.
+export function merge(prior, eba, esma) {
+  if (eba === prior && esma === prior) return prior
+  const parts = { EBA: eba, ESMA: esma }
+  const agencies = Object.keys(sources)
+  const checked = Object.fromEntries(agencies.map((a) => [a, verified(parts[a])[a]]))
+  return validateDocket({
+    source,
+    sources,
+    asOf: oldest(checked),
+    checked,
+    events: agencies.flatMap((a) => parts[a].events.filter((e) => e.agency === a)).sort(order),
+    ...(agencies.some((a) => parts[a].expiredOffline) && { expiredOffline: true }),
+  })
 }
 
 export function expire(prior, now = new Date()) {
@@ -199,7 +258,8 @@ async function page(agency, query = '') {
     cache: 'no-store',
     credentials: 'omit',
   })
-  check(r.ok && /^text\/html\b/i.test(r.headers.get('content-type') || ''), agency + ' response')
+  check(r.ok, agency + ' response, HTTP ' + r.status)
+  check(/^text\/html\b/i.test(r.headers.get('content-type') || ''), agency + ' content type')
   const html = await r.text()
   check(html.length < 2_000_000 && /<\/html>\s*$/i.test(html), agency + ' page length')
   const doc = parse(html)
@@ -251,7 +311,7 @@ async function eba(asOf) {
     if (records.at(-1)?.closes < asOf || !all(doc, 'a').some((a) => attr(a, 'rel') === 'next'))
       return records
   }
-  throw Error('Incomplete EBA listing')
+  throw new ListingError('EBA page limit')
 }
 
 function total(doc) {
@@ -265,20 +325,20 @@ function total(doc) {
   return Number(count)
 }
 
-// ESMA orders by opening date. Its "To" filter counts consultations ending
-// strictly before the given day. The difference tells us when to stop paging.
+// ESMA orders the register by opening date. Its closing-date filter is unreliable:
+// the site's cache often returns the unfiltered page instead. Read back a full year.
+// The longest of the 521 windows listed by December 2026 was 158 days.
+const lookback = 365 * 86400000
 async function esma(asOf) {
-  const field = 'field_consultation_date_end_value'
-  const [first, closed] = await Promise.all([page('ESMA'), page('ESMA', '?' + field + '=' + asOf)])
-  const input = one(
-    all(closed, 'input').filter((n) => attr(n, 'name') === field),
-    'ESMA filter',
-  )
-  check(attr(input, 'value') === asOf, 'ESMA closing day')
-  const expected = total(first) - total(closed)
+  const since = new Date(Date.parse(asOf) - lookback).toISOString().slice(0, 10)
   const records = []
+  let count,
+    rows = 0,
+    previous
   for (let i = 0; i < 10; i++) {
-    const doc = i ? await page('ESMA', '?page=' + i) : first
+    const doc = await page('ESMA', i ? '?page=' + i : '')
+    count ??= total(doc)
+    check(total(doc) === count, 'ESMA total')
     const dates = all(doc, 'td').filter(
       (td) => attr(td, 'headers') === 'view-field-consultation-date-1-table-column',
     )
@@ -288,7 +348,11 @@ async function esma(asOf) {
       check(m, 'ESMA dates')
       const opens = [m[3], m[2], m[1]].join('-')
       const closes = [m[6], m[5], m[4]].join('-')
-      check(validDay(closes), 'ESMA closing day')
+      check(validDay(opens) && validDay(closes), 'ESMA dates')
+      // A repeated page also breaks this order.
+      check(!previous || opens <= previous, 'ESMA opening order')
+      previous = opens
+      rows++
       if (closes < asOf) continue
       const cell = one(
         date.parentNode.childNodes.filter((n) => attr(n, 'headers') === 'view-title-table-column'),
@@ -296,20 +360,23 @@ async function esma(asOf) {
       )
       records.push(record('ESMA', one(all(cell, 'a'), 'ESMA link'), opens, closes))
     }
-    if (records.length === expected) return records
-    check(
-      records.length < expected && all(doc, 'a').some((a) => attr(a, 'rel') === 'next'),
-      'ESMA partial results',
-    )
+    if (previous < since) return records
+    if (!all(doc, 'a').some((a) => attr(a, 'rel') === 'next')) {
+      check(rows === count, 'ESMA partial results')
+      return records
+    }
   }
-  throw Error('Incomplete ESMA listing')
+  throw new ListingError('ESMA page limit')
 }
 
-export async function live(prior = null, now = new Date()) {
+const readers = { EBA: eba, ESMA: esma }
+export async function live(prior = null, now = new Date(), agencies = Object.keys(sources)) {
   const asOf = brussels.format(now)
-  const lists = await Promise.all([eba(asOf), esma(asOf)])
-  return snapshot(lists.flat(), now, prior)
+  const lists = await Promise.all(agencies.map((agency) => readers[agency](asOf)))
+  return snapshot(lists.flat(), now, prior, agencies)
 }
+export const liveEba = (prior, now) => live(prior, now, ['EBA'])
+export const liveEsma = (prior, now) => live(prior, now, ['ESMA'])
 
 const product = 'PRODID:-//salmad3//EU financial consultation dates//EN'
 const uid = (id) => 'UID:' + id + '@salmad3.github.io'

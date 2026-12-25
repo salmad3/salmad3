@@ -1,7 +1,10 @@
 import { savedEuRates, fetchEuRates, euCSV } from './eu-rates.mjs'
 import {
   savedEuDocket,
-  live as liveEU,
+  ListingError,
+  liveEba,
+  liveEsma,
+  merge as mergeEU,
   expire as expireEU,
   calendar as euCalendar,
   syncCalendars as syncEU,
@@ -33,6 +36,7 @@ import {
 function failureReason(error) {
   if (error instanceof ContractMismatchError) return 'issuer contract list changed'
   if (error?.code === 'ENOENT' && error?.path === 'pdftotext') return 'missing PDF reader'
+  if (error instanceof ListingError) return 'failed check: ' + error.failedCheck
   if (['TimeoutError', 'AbortError'].includes(error?.name)) return 'request timed out'
   if (error instanceof SyntaxError) return 'invalid response format'
   if (error?.message === 'fetch failed') return 'network error'
@@ -48,7 +52,8 @@ export async function refreshSources(
     fedRates = fetchFed,
     usNotices = liveUS,
     euRates = fetchEuRates,
-    euNotices = liveEU,
+    eba = liveEba,
+    esma = liveEsma,
     articles = fetchWriting,
     qcad: qcadFeed = fetchQcad,
     cadd: caddFeed = fetchCadd,
@@ -64,7 +69,7 @@ export async function refreshSources(
     } catch (error) {
       if (error instanceof ContractMismatchError) contractDrift = true
       let kept = 'the previous article list'
-      if (prune) kept = 'unexpired entries from ' + previous.asOf
+      if (prune) kept = 'unexpired entries from ' + (previous.checked?.[name] ?? previous.asOf)
       else if (Array.isArray(previous)) kept = 'rates through ' + previous.at(-1)[0]
       else if (previous.observations) kept = 'issuer data from ' + previous.observations.at(-1).date
       else if (previous.date) kept = 'on-chain supply from ' + previous.date
@@ -79,14 +84,16 @@ export async function refreshSources(
     refresh('New York Fed', fedRates, prior.fedRows),
     refresh('Federal Register', usNotices, prior.usData, expireUS),
     refresh('ECB', euRates, prior.euRows),
-    refresh('EBA and ESMA', euNotices, prior.euData, expireEU),
+    refresh('EBA', eba, prior.euData, expireEU),
+    refresh('ESMA', esma, prior.euData, expireEU),
     refresh('Alpaca', articles, prior.writing),
     refresh('QCAD issuer', qcadFeed, prior.qcad),
     refresh('CADD issuer', caddFeed, prior.cadd),
     refresh('On-chain supply', supplyFeed, prior.supply),
   ]
-  const [rows, data, fedRows, usData, euRows, euData, writing, qcad, cadd, supply] =
+  const [rows, data, fedRows, usData, euRows, ebaData, esmaData, writing, qcad, cadd, supply] =
     await Promise.all(requests)
+  const euData = mergeEU(prior.euData, ebaData, esmaData)
   // A confirmed listing change invalidates totals from the old contract set.
   // A temporary problem fetching an issuer report does not block chain reads.
   if (contractDrift && !warnings.some((w) => w.source === 'On-chain supply')) {
@@ -136,7 +143,8 @@ export function refreshReport(
     ['New York Fed', fedRows.at(-1)[0]],
     ['Federal Register', usData.asOf],
     ['ECB', euRows.at(-1)[0]],
-    ['EBA and ESMA', euData.asOf],
+    ['EBA', euData.checked?.EBA ?? euData.asOf],
+    ['ESMA', euData.checked?.ESMA ?? euData.asOf],
     ['Alpaca', writing.articles[0].date],
     ['QCAD issuer', qcad.observations.at(-1).date],
     ['CADD issuer', cadd.observations.at(-1).date],

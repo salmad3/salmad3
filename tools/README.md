@@ -4,7 +4,7 @@ The profile combines seven [native GitHub disclosures](https://docs.github.com/e
 
 ## Automatic updates
 
-[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. It requests a check at 23 minutes past each hour. At 53 minutes past, it retries unless the latest completed run started within 40 minutes and verified all ten feeds. The retry also runs if GitHub cannot confirm the previous result. Extra checks at 04:04, 05:04, 22:04 and 23:04 UTC cover local midnight in Ottawa, New York and Brussels. GitHub can [delay or drop scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), including retries.
+[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. It requests a check at 23 minutes past each hour. At 53 minutes past, it retries unless the latest completed run started within 40 minutes and verified every feed. The retry also runs if GitHub cannot confirm the previous result. Extra checks at 04:04, 05:04, 22:04 and 23:04 UTC cover local midnight in Ottawa, New York and Brussels. GitHub can [delay or drop scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), including retries.
 
 Changes to the workflow, generator scripts or package files on `main` also trigger a refresh. The [run summaries](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml) show when the feeds were checked, the latest date for each source, any saved data used and the publication result. These are dated snapshots. Opening a profile never queries the data providers.
 
@@ -12,7 +12,7 @@ Each source updates independently. The builder keeps the last verified date if a
 
 The [pull request check](../.github/workflows/check.yml) uses read-only repository permissions. It builds from checked-in data, runs the test suite and checks for uncommitted output. It never runs the publisher.
 
-To investigate a missed update, compare [scheduled runs](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml?query=event%3Aschedule) with the full run list. A manual check can suppress a redundant retry. The hourly primary bypasses the retry check. Inspect the source table and the final “Record complete refresh” step to confirm all ten sources were verified. A successful check can leave the Git history unchanged.
+To investigate a missed update, compare [scheduled runs](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml?query=event%3Aschedule) with the full run list. A manual check can suppress a redundant retry. The hourly primary bypasses the retry check. Inspect the source table and the final “Record complete refresh” step to confirm every source was verified. A successful check can leave the Git history unchanged.
 
 The source package is configured for salmad3/salmad3. Its calendar and CSV links refer to that public repository. Opening or rebuilding a local copy will never publish changes.
 
@@ -60,7 +60,7 @@ The chart and [calendar](../data/us-docket.ics) cover the full financial list. L
 
 The two rows compare the latest six sessions with the previous six. If a row would contain multiple deposit rates, both periods shorten equally until each has one rate. Each point is €STR minus DFR in basis points. The date downloads the period’s original €STR data. The spreads and arithmetic averages are profile calculations using [ECB statistics](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html).
 
-**Consultations** includes public consultations and calls for evidence listed by the [European Banking Authority](https://www.eba.europa.eu/publications-and-media/consultations) and the [European Securities and Markets Authority](https://www.esma.europa.eu/press-news/consultations). These registers cover a subset of EU policy. Dates follow the Brussels calendar. The [combined calendar](../data/eu-docket.ics) and individual downloads mark the listed closing day. Check each notice for the submission time and any earlier feedback requests. If either listing fails validation, the combined snapshot keeps its last verified date and drops expired entries.
+**Consultations** includes public consultations and calls for evidence listed by the [European Banking Authority](https://www.eba.europa.eu/publications-and-media/consultations) and the [European Securities and Markets Authority](https://www.esma.europa.eu/press-news/consultations). These registers cover a subset of EU policy. Dates follow the Brussels calendar. The [combined calendar](../data/eu-docket.ics) and individual downloads mark the listed closing day. Check each notice for the submission time and any earlier feedback requests. The two registers are checked separately. If one fails, its entries stay as last verified until they close and the other still updates. The printed date is the older of the two checks. ESMA’s closing-date filter can return unfiltered results, so the refresh reads its register by page, back through a year of openings.
 
 ## Build locally
 

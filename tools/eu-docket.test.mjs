@@ -7,6 +7,8 @@ import {
   snapshot,
   sources,
   live,
+  merge,
+  ListingError,
   savedEuDocket,
   expire,
   calendar,
@@ -58,8 +60,6 @@ const esmaRow = (slug, dates) =>
   '">Call for evidence on clearing</a></td></tr></table>'
 const total = (n) => '<span class="total-consultations">' + n + '</span>'
 const next = '<a href="?page=1" rel="next">Next</a>'
-const field = 'field_consultation_date_end_value'
-const filtered = sources.ESMA + '?' + field + '=2026-12-19'
 const pages = {
   [sources.EBA]: document(
     'EBA',
@@ -74,12 +74,18 @@ const pages = {
   ),
   [sources.ESMA]: document(
     'ESMA',
-    total(20) + esmaRow('closed', 'From 15/12/2026 to 17/12/2026') + next,
+    total(60) +
+      esmaRow('upcoming', 'From 21/12/2026 to 19/02/2027') +
+      esmaRow('closed', 'From 18/12/2026 to 18/12/2026') +
+      next,
   ),
-  [filtered]: document('ESMA', total(19) + '<input name="' + field + '" value="2026-12-19">'),
+  // The last row opened over a year ago, so the rest of the archive is not needed.
   [sources.ESMA + '?page=1']: document(
     'ESMA',
-    total(20) + esmaRow('clearing', 'From 18/12/2026 to 05/01/2027'),
+    total(60) +
+      esmaRow('clearing', 'From 18/12/2026 to 05/01/2027') +
+      esmaRow('archive', 'From 18/12/2025 to 30/01/2026') +
+      next,
   ),
 }
 
@@ -113,9 +119,10 @@ test('incomplete, misdirected and inconsistent listing pages are rejected', asyn
   for (const [url, from, to] of [
     [sources.EBA, '</html>', ''],
     [sources.ESMA, '<h1>Consultations', '<h1>Home'],
-    [filtered, 'value="2026-12-19"', 'value=""'],
-    [filtered, '>19<', '>17<'],
     [sources.ESMA, next, ''],
+    [sources.ESMA, '21/12/2026', '17/12/2026'],
+    [sources.ESMA + '?page=1', '>60<', '>61<'],
+    [sources.ESMA + '?page=1', pages[sources.ESMA + '?page=1'], pages[sources.ESMA]],
     [sources.EBA, '15 Mar', '30 Feb'],
     [sources.EBA, '/events/buffers', '/events/other'],
     [sources.ESMA + '?page=1', '/press-news/consultations/clearing', '//example.com/phishing'],
@@ -123,8 +130,61 @@ test('incomplete, misdirected and inconsistent listing pages are rejected', asyn
     [sources.EBA + '?page=1', '18 Dec', '21 Dec'],
   ]) {
     patch = { [url]: pages[url].replace(from, to) }
-    await assert.rejects(live(null, now), /Invalid EU consultation/)
+    await assert.rejects(live(null, now), ListingError)
   }
+})
+
+test('one authority refreshes while the other keeps its last verified entries and date', async (t) => {
+  const old = snapshot([bank, market], now)
+  const later = new Date('2026-12-20T09:00Z')
+  let down
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    assert.ok(!url.startsWith(sources[down]), 'the other authority was queried')
+    return new Response(pages[url], { headers: { 'content-type': 'text/html' } })
+  })
+  for (const [agency, other] of [
+    ['EBA', 'ESMA'],
+    ['ESMA', 'EBA'],
+  ]) {
+    down = other
+    const d = await live(old, later, [agency])
+    assert.deepEqual(d.checked, { ...old.checked, [agency]: '2026-12-20' })
+    assert.equal(d.asOf, '2026-12-19')
+    const kept = (docket) => docket.events.filter((e) => e.agency === other)
+    assert.deepEqual(kept(d), kept(old))
+  }
+  assert.throws(() => snapshot([market], later, old, ['EBA']), /authority/)
+  assert.throws(() => snapshot([bank], now, null, ['EBA']), /authority/)
+})
+
+test('merged authorities show the older verification date', () => {
+  const old = snapshot([bank, market], now)
+  const later = new Date('2026-12-20T09:00Z')
+  const added = { ...bank, url: bank.url + '-new', opens: '2026-12-20' }
+  const eba = snapshot([bank, added], later, old, ['EBA'])
+  const esma = snapshot([{ ...market, closes: '2027-01-09' }], later, old, ['ESMA'])
+  assert.equal(merge(old, old, old), old)
+  const partial = merge(old, eba, old)
+  assert.equal(partial.asOf, '2026-12-19')
+  assert.equal(partial.events.length, 3)
+  const both = merge(old, eba, esma)
+  assert.equal(both.asOf, '2026-12-20')
+  assert.deepEqual(
+    both.events.map((e) => [e.agency, e.closes]),
+    [
+      ['ESMA', '2027-01-09'],
+      ['EBA', '2027-03-15'],
+      ['EBA', '2027-03-15'],
+    ],
+  )
+  assert.equal(merge(old, eba, expire(old, new Date('2027-01-05T23:00Z'))).expiredOffline, true)
+})
+
+test('snapshots from before separate checks remain readable', () => {
+  const { checked, ...old } = snapshot([bank, market], now)
+  assert.equal(validateDocket(old), old)
+  const d = snapshot([bank], new Date('2026-12-20T09:00Z'), old, ['EBA'])
+  assert.deepEqual(d.checked, { ESMA: '2026-12-19', EBA: '2026-12-20' })
 })
 
 test('EU records retain identity and revise calendars only when a listing changes', () => {
