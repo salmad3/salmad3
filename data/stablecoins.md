@@ -1,14 +1,14 @@
 # CAD stablecoins
 
-**35,927,645.143043 tokens** across the listed QCAD and CADD contracts. Snapshot taken 26 Dec 2026 at 01:20 UTC.
+**35,927,645.143043 tokens** across the listed QCAD and CADD contracts. Snapshot taken 27 Dec 2026 at 01:16 UTC.
 
 | Network | QCAD | CADD | Block or slot | UTC |
 | --- | ---: | ---: | ---: | ---: |
-| Ethereum | [1,362,308.85](https://etherscan.io/token/0x3fa142dd3f384414e05e71ad0939274edc82ec0a) | [922,038.10](https://etherscan.io/token/0x16f93ebc5320c89efc8701577efe49d14a276a06) | 26711142 | 01:07:35 |
-| Base | [0.00](https://basescan.org/token/0xa15705e6fc8b3e08e7253f3758de1a754baa0761) | [2,968,225.03](https://basescan.org/token/0x16f93ebc5320c89efc8701577efe49d14a276a06) | 75282292 | 01:00:34 |
-| Tempo | — | [30,591,574.14](https://explore.tempo.xyz/address/0x20c000000000000000000000d65b4808c85dbb81?tab=token) | 55664313 | 01:20:27 |
-| Solana | — | [82,998.023043](https://explorer.solana.com/address/Az9eyxEaiZD9AX4j5nP19Cm79eyfNriTuddMSQmLNEBm) | 486011469 (slot) | 01:20:27 |
-| Arc | [500.00](https://explorer.arc.io/token/0xd70c2fa4232e054b373efaea98e4138511c2a309) | [1.00](https://explorer.arc.io/token/0x24bf8ae7b8e073d766a3509c25b45a6ad30e9046) | 38309701 | 01:20:27 |
+| Ethereum | [1,362,308.85](https://etherscan.io/token/0x3fa142dd3f384414e05e71ad0939274edc82ec0a) | [922,038.10](https://etherscan.io/token/0x16f93ebc5320c89efc8701577efe49d14a276a06) | 26718257 | 01:01:11 |
+| Base | [0.00](https://basescan.org/token/0xa15705e6fc8b3e08e7253f3758de1a754baa0761) | [2,968,225.03](https://basescan.org/token/0x16f93ebc5320c89efc8701577efe49d14a276a06) | 75714306 | 01:00:36 |
+| Tempo | — | [30,591,574.14](https://explore.tempo.xyz/address/0x20c000000000000000000000d65b4808c85dbb81?tab=token) | 55825225 | 01:16:52 |
+| Solana | — | [82,998.023043](https://explorer.solana.com/address/Az9eyxEaiZD9AX4j5nP19Cm79eyfNriTuddMSQmLNEBm) | 486410381 (slot) | 01:16:52 |
+| Arc | [500.00](https://explorer.arc.io/token/0xd70c2fa4232e054b373efaea98e4138511c2a309) | [1.00](https://explorer.arc.io/token/0x24bf8ae7b8e073d766a3509c25b45a6ad30e9046) | 38482070 | 01:16:53 |
 | **Total** | **1,362,808.85** | **34,564,836.293043** |  |  |
 
 Amounts link to token explorers. A dash means the issuer lists no contract on that network. Zero means the contract reported zero supply. Each network finalizes independently. The [snapshot](token-supply.json) preserves raw units for each block or slot.
@@ -21,7 +21,7 @@ Contract lists from [Stablecorp](https://stablecorp.ca/transparency) and [Tetra]
 
 | Token | Source | Date | Reported supply | Reserves (C$) | Coverage |
 | --- | --- | --- | ---: | ---: | ---: |
-| [QCAD](qcad.json) | [Stablecorp](https://stablecorp.ca/api/reserves) | 26 Dec 2026 | 1,362,808.85 | 1,362,808.85 | 100.00% |
+| [QCAD](qcad.json) | [Stablecorp](https://stablecorp.ca/api/reserves) | 27 Dec 2026 | 1,362,808.85 | 1,362,808.85 | 100.00% |
 | [CADD](cadd.json) | [CAD Digital](https://drive.google.com/file/d/1F5PQvP4Uoi2ZPwsuWbKl3gtA3H-Nebz_/view?usp=sharing) | 24 Dec 2026 | 34,564,836.29 | 34,575,614.30 | 100.03% |
 
 Coverage divides the reserves in each report by the supply in that report. Stablecorp timestamps its network updates only. [CAD Digital](https://tetradg.com/legal/cadd-reserve-attestations) replaces its daily report in place. Follow the token symbols for saved issuer figures. Percentages use the balances before rounding.
