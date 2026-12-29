@@ -1,0 +1,43 @@
+name: Wait for a profile refresh
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      epoch: ${{ steps.clock.outputs.epoch }}
+    steps:
+      - id: clock
+        run: echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+  refresh:
+    needs: start
+    environment:
+      name: profile-timer
+      deployment: false
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # A missing environment is automatically created without a wait timer.
+      # Reject each early dispatch if the wait rule disappears.
+      - name: Confirm the 50-minute wait
+        env:
+          START: ${{ needs.start.outputs.epoch }}
+        run: |
+          [[ "$START" =~ ^[0-9]+$ ]] || exit 1
+          elapsed=$(( $(date +%s) - START ))
+          if (( elapsed < 49 * 60 )); then
+            echo "::error::Check the 50-minute wait rule on profile-timer."
+            exit 1
+          fi
+      - name: Refresh the latest default branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run refresh.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"

@@ -4,7 +4,11 @@ The profile combines seven [native GitHub disclosures](https://docs.github.com/e
 
 ## Automatic updates
 
-[Refresh profile data](../.github/workflows/refresh.yml) runs on GitHub Actions on the default branch. It requests a check at 23 minutes past each hour. At 53 minutes past, it retries unless the latest completed run started within 40 minutes and verified every feed. The retry also runs if GitHub cannot confirm the previous result. Extra checks at 04:04, 05:04, 22:04 and 23:04 UTC cover local midnight in Ottawa, New York and Brussels. GitHub can [delay or drop scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), including retries.
+[Refresh profile data](../.github/workflows/refresh.yml) checks ten feeds on GitHub Actions. EBA and ESMA share one calendar, so the run summary shows eleven source checks. A successful check can leave the Git history unchanged.
+
+The [timer](../.github/workflows/timer.yml) requests a full refresh of the latest default branch after each 50-minute wait. GitHub holds the job without a runner. Each sequence makes 24 attempts in order, covering about 20 hours. A schedule requests a successor every three hours. GitHub keeps one active sequence and at most one pending. The timer can continue through a gap in [scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Runner delays, source outages or a gap that exhausts both sequences can still interrupt hourly updates.
+
+Scheduled checks at 23 and 53 minutes past the hour skip a fetch only if a complete refresh started within the past 40 minutes. Extra checks at 04:04, 05:04, 22:04 and 23:04 UTC cover local midnight in Ottawa, New York and Brussels.
 
 Changes to the workflow, generator scripts or package files on `main` also trigger a refresh. The [run summaries](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml) show when the feeds were checked, the latest date for each source, any saved data used and the publication result. These are dated snapshots. Opening a profile never queries the data providers.
 
@@ -12,7 +16,7 @@ Each source updates independently. The builder keeps the last verified date if a
 
 The [pull request check](../.github/workflows/check.yml) uses read-only repository permissions. It builds from checked-in data, runs the test suite and checks for uncommitted output. It never runs the publisher.
 
-To investigate a missed update, compare [scheduled runs](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml?query=event%3Aschedule) with the full run list. A manual check can suppress a redundant retry. The hourly primary bypasses the retry check. Inspect the source table and the final “Record complete refresh” step to confirm every source was verified. A successful check can leave the Git history unchanged.
+For a missed update, check the [timer runs](https://github.com/salmad3/salmad3/actions/workflows/timer.yml) and the “Record complete refresh” step in the [refresh runs](https://github.com/salmad3/salmad3/actions/workflows/refresh.yml). If the timer is idle, run **Profile refresh timer** on `main`. The `profile-timer` environment needs a [50-minute wait rule](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#wait-timer) and no secrets. The [waiting job](../.github/workflows/tick.yml) rejects waits under 49 minutes and creates no deployment.
 
 The source package is configured for salmad3/salmad3. Its calendar and CSV links refer to that public repository. Opening or rebuilding a local copy will never publish changes.
 

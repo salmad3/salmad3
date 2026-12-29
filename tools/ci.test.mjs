@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { read } from './data.mjs'
@@ -103,4 +104,44 @@ test('an unchanged checkout cannot certify a newer revision', () => {
   const unchanged = workflow.indexOf('if git diff --cached --quiet')
   assert.ok(guard > 0 && guard < superseded && superseded < unchanged)
   assert.ok(unchanged < workflow.indexOf('git commit -m'))
+})
+
+test('the hourly backup waits on GitHub and dispatches only the refresh workflow', () => {
+  const clock = read('.github/workflows/timer.yml')
+  const tick = read('.github/workflows/tick.yml')
+  assert.match(clock, /max-parallel: 1/)
+  assert.match(clock, /fail-fast: false/)
+  assert.match(clock, /cancel-in-progress: false/)
+  assert.match(clock, /uses: \.\/\.github\/workflows\/tick.yml/)
+  assert.match(clock, /github\.event\.repository\.default_branch/)
+  const slots = clock.match(/slot: \[([\d, ]+)\]/)[1].split(',').map(Number)
+  assert.deepEqual(slots, Array.from({ length: 24 }, (_, i) => i + 1))
+  assert.match(tick, /workflow_call:/)
+  assert.match(tick, /needs: start/)
+  assert.match(tick, /name: profile-timer\s+deployment: false/)
+  assert.match(tick, /elapsed < 49 \* 60/)
+  assert.match(tick, /gh workflow run refresh.yml --repo "\$GITHUB_REPOSITORY" --ref "\$BRANCH"/)
+  assert.doesNotMatch(clock + tick, /contents: write|checkout@|sleep |secrets: inherit|pull_request/)
+})
+
+test('scheduled checks deduplicate while the timer always fetches on the latest default branch', () => {
+  const workflow = read('.github/workflows/refresh.yml')
+  const gate = workflow.slice(workflow.indexOf('  retry:'), workflow.indexOf('  update:'))
+  for (const minute of [23, 53])
+    assert.ok(gate.includes("github.event.schedule == '" + minute + " * * * *'"))
+  assert.ok(gate.includes('inputs.only_if_due == true'))
+  assert.doesNotMatch(gate, /github.event_name == 'workflow_dispatch'/)
+})
+
+test('a missing or bypassed wait never triggers an immediate batch', () => {
+  const tick = read('.github/workflows/tick.yml')
+  const guard = tick.split('run: |\n')[1].split('\n      - name:')[0]
+  function check(start) {
+    return spawnSync('bash', ['-e', '-c', 'date() { echo 10000; }\n' + guard], {
+      env: { START: start },
+      encoding: 'utf8',
+    }).status
+  }
+  for (const start of ['', 'invalid', '10001', '10000', '7061']) assert.notEqual(check(start), 0)
+  for (const start of ['7060', '7000', '6400']) assert.equal(check(start), 0)
 })
