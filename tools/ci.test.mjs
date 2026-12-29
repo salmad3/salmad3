@@ -8,7 +8,7 @@ test('automatic updates use a short conventional commit subject', () => {
   const messages = [...workflow.matchAll(/^\s+git commit -m '([^'\n]+)'$/gm)]
   assert.equal(messages.length, 1)
   const [, subject] = messages[0]
-  assert.match(subject, /^chore(?:\([a-z-]+\))?: [a-z][^\n.]*$/)
+  assert.match(subject, /^chore\(profile\): [a-z][^\n.]*$/)
   assert.ok(subject.length <= 50)
 })
 
@@ -94,4 +94,13 @@ test('incomplete refreshes publish only validated changes and stay eligible for 
   const gate = workflow.slice(steps[3], steps[4])
   assert.match(gate, /steps.refresh.outputs.verified != 'true'/)
   assert.match(gate, /exit 1/)
+})
+
+test('an unchanged checkout cannot certify a newer revision', () => {
+  const workflow = read('.github/workflows/refresh.yml')
+  const guard = workflow.indexOf('if [[ "$remote" != "$GITHUB_SHA" ]]')
+  const superseded = workflow.indexOf('echo "superseded=true"')
+  const unchanged = workflow.indexOf('if git diff --cached --quiet')
+  assert.ok(guard > 0 && guard < superseded && superseded < unchanged)
+  assert.ok(unchanged < workflow.indexOf('git commit -m'))
 })

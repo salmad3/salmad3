@@ -99,10 +99,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --cached --quiet; then
-            echo "Published data is unchanged." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           # If the author published while this job ran, the next job will use their new version.
           auth=(-c credential.helper= -c 'credential.helper=!gh auth git-credential')
           remote=$(git "${auth[@]}" ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
@@ -111,9 +107,13 @@ jobs:
             echo "A newer commit is on the branch. Skipping this refresh." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          if git diff --cached --quiet; then
+            echo "Published data is unchanged." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore: refresh profile data'
+          git commit -m 'chore(profile): refresh data'
           # A regular push also rejects a concurrent update after the check above.
           git "${auth[@]}" push origin "HEAD:$GITHUB_REF"
           echo "Published [$(git rev-parse --short HEAD)]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$(git rev-parse HEAD))." >> "$GITHUB_STEP_SUMMARY"
