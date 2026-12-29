@@ -111,3 +111,27 @@ test('€STR joins the effective DFR by date and converts percentages and millio
   policy.structure.dimensions.observation[0].values[1].id = '2025-12-17'
   await assert.rejects(fetchEuRates([], asOf), /Invalid €STR observation/)
 })
+
+test('ECB retries only the timed-out response and gives it a fresh deadline', async (t) => {
+  const trades = []
+  let policy = 0
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.includes('/FM/')) {
+      policy++
+      return Response.json(fixture(true))
+    }
+    trades.push(options.signal)
+    if (trades.length === 1)
+      return {
+        ok: true,
+        json: async () => {
+          throw new DOMException('slow body', 'TimeoutError')
+        },
+      }
+    return Response.json(fixture(false))
+  })
+  assert.equal((await fetchEuRates([], asOf)).at(-1)[0], '2026-12-17')
+  assert.equal(policy, 1)
+  assert.equal(trades.length, 2)
+  assert.notEqual(trades[0], trades[1])
+})

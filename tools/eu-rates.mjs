@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { readFeed } from './feed-request.mjs'
 
 // ECB statistics use the underlying trade date for each €STR observation.
 // https://data.ecb.europa.eu/data/datasets/est/data-information
@@ -67,14 +68,11 @@ export function savedEuRates() {
 // SDMX-JSON keys are indexes into the series and time dimensions. Resolve them
 // independently for each response. ECB series order can differ from request order.
 async function load(path, count, units) {
-  const res = await fetch(api + path + '?lastNObservations=' + count + '&format=jsondata', {
-    signal: AbortSignal.timeout(30000),
-    credentials: 'omit',
-    cache: 'no-store',
-    redirect: 'error',
+  const url = api + path + '?lastNObservations=' + count + '&format=jsondata'
+  const { dataSets, structure } = await readFeed(url, 30000, (res) => {
+    if (!res.ok) throw Error('ECB returned HTTP ' + res.status)
+    return res.json()
   })
-  if (!res.ok) throw Error('ECB returned HTTP ' + res.status)
-  const { dataSets, structure } = await res.json()
   const { dimensions, attributes } = structure
   const time = dimensions.observation[0]
   if (time.id !== 'TIME_PERIOD' || time.values.length !== count || dataSets.length !== 1)

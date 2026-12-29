@@ -1,5 +1,6 @@
 // U.S. Federal Register proposal dates. The source gives calendar days, not a universal cutoff time.
 import { fold } from './calendar.mjs'
+import { readFeed } from './feed-request.mjs'
 import { readFileSync, lstatSync, mkdirSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -196,14 +197,10 @@ export function expire(prior, now = new Date()) {
 }
 
 export async function live(prior = null, now = new Date()) {
-  const r = await fetch(query(eastern.format(now)), {
-    signal: AbortSignal.timeout(15000),
-    redirect: 'error',
-    cache: 'no-store',
-    credentials: 'omit',
+  const raw = await readFeed(query(eastern.format(now)), 15000, (r) => {
+    check(r.ok && /^application\/json/i.test(r.headers.get('content-type') ?? ''), 'API response')
+    return r.text()
   })
-  check(r.ok && /^application\/json/i.test(r.headers.get('content-type') ?? ''), 'API response')
-  const raw = await r.text()
   check(raw.length < 4000000, 'response length')
   const { count, results = [], total_pages } = JSON.parse(raw)
   check(

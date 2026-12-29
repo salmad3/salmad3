@@ -125,3 +125,49 @@ test('Published US calendars match the validated snapshot', () => {
   assert.equal(read('us-docket.ics'), calendar(data.events))
   for (const e of data.events) assert.equal(read('us-deadlines/' + calendarName(e)), calendar([e]))
 })
+
+test('Federal Register retries a temporary outage once and still validates the reply', async (t) => {
+  const replies = [
+    new Response(null, { status: 502 }),
+    Response.json({ count: 2, results: [proposal] }),
+  ]
+  const request = t.mock.method(globalThis, 'fetch', async () => replies.shift())
+  await assert.rejects(live(null, published), /incomplete page/)
+  assert.equal(request.mock.callCount(), 2)
+})
+
+test('Federal Register stops after a second timeout', async (t) => {
+  const request = t.mock.method(globalThis, 'fetch', async () => {
+    throw new DOMException('timeout', 'TimeoutError')
+  })
+  await assert.rejects(live(null, published), { name: 'TimeoutError' })
+  assert.equal(request.mock.callCount(), 2)
+})
+
+test('Federal Register respects rate limits, retry instructions and invalid responses', async (t) => {
+  const replies = [
+    new Response(null, { status: 429 }),
+    new Response(null, { status: 503, headers: { 'Retry-After': '3600' } }),
+    new Response('unexpected HTML', { status: 200 }),
+    Response.json({ count: 2, results: [proposal] }),
+  ]
+  const request = t.mock.method(globalThis, 'fetch', async () => replies.shift())
+  for (let i = 1; i <= 4; i++) {
+    await assert.rejects(live(null, published))
+    assert.equal(request.mock.callCount(), i)
+  }
+})
+
+test('a reset connection can recover without changing the Federal Register query', async (t) => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push(url)
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.credentials, 'omit')
+    if (calls.length === 1) throw new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } })
+    return Response.json({ count: 1, total_pages: 1, results: [proposal] })
+  })
+  assert.deepEqual(await live(null, published), snapshot([proposal], published))
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0], calls[1])
+})
