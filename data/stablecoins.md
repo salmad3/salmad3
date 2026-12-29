@@ -22,6 +22,6 @@ Contract lists from [Stablecorp](https://stablecorp.ca/transparency) and [Tetra]
 | Token | Source | Date | Reported supply | Reserves (C$) | Coverage |
 | --- | --- | --- | ---: | ---: | ---: |
 | [QCAD](qcad.json) | [Stablecorp](https://stablecorp.ca/api/reserves) | 29 Dec 2026 | 1,362,808.85 | 1,362,808.85 | 100.00% |
-| [CADD](cadd.json) | [CAD Digital](https://drive.google.com/file/d/1F5PQvP4Uoi2ZPwsuWbKl3gtA3H-Nebz_/view?usp=sharing) | 24 Dec 2026 | 34,564,836.29 | 34,575,614.30 | 100.03% |
+| [CADD](cadd.json) | [CAD Digital](https://drive.google.com/file/d/1F5PQvP4Uoi2ZPwsuWbKl3gtA3H-Nebz_/view?usp=sharing) | 29 Dec 2026 | 35,467,082.42 | 35,477,860.43 | 100.03% |
 
 Coverage divides the reserves in each report by the supply in that report. Stablecorp timestamps its network updates only. [CAD Digital](https://tetradg.com/legal/cadd-reserve-attestations) replaces its daily report in place. Follow the token symbols for saved issuer figures. Percentages use the balances before rounding.
