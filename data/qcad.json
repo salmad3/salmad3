@@ -188,6 +188,23 @@
       },
       "kind": "issuer",
       "url": "https://stablecorp.ca/api/reserves"
+    },
+    {
+      "date": "2026-12-30",
+      "supply": 1362808.85,
+      "reserves": 1362808.85,
+      "chains": {
+        "Ethereum": 1362308.85,
+        "Arc": 500,
+        "Base": 0
+      },
+      "lastSyncedAt": {
+        "Ethereum": "2026-12-30T00:10:00.099Z",
+        "Arc": "2026-12-30T00:10:00.242Z",
+        "Base": "2026-12-30T00:10:00.158Z"
+      },
+      "kind": "issuer",
+      "url": "https://stablecorp.ca/api/reserves"
     }
   ]
 }
