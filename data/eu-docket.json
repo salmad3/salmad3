@@ -4,22 +4,12 @@
     "ESMA": "https://www.esma.europa.eu/press-news/consultations",
     "EBA": "https://www.eba.europa.eu/publications-and-media/consultations"
   },
-  "asOf": "2026-12-31",
+  "asOf": "2027-01-01",
   "checked": {
-    "ESMA": "2026-12-31",
-    "EBA": "2026-12-31"
+    "ESMA": "2027-01-01",
+    "EBA": "2027-01-01"
   },
   "events": [
-    {
-      "id": "eba-766e0af84064167f",
-      "agency": "EBA",
-      "title": "Consultation on draft RTS on operational risk management framework",
-      "opens": "2026-08-26",
-      "closes": "2026-12-31",
-      "url": "https://www.eba.europa.eu/publications-and-media/events/consultation-draft-rts-operational-risk-management-framework",
-      "updated": "2026-12-19T17:13:36.747Z",
-      "sequence": 0
-    },
     {
       "id": "eba-e43107d1eb1cf372",
       "agency": "EBA",
