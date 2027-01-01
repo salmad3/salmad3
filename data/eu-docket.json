@@ -4,10 +4,10 @@
     "ESMA": "https://www.esma.europa.eu/press-news/consultations",
     "EBA": "https://www.eba.europa.eu/publications-and-media/consultations"
   },
-  "asOf": "2027-01-01",
+  "asOf": "2027-01-02",
   "checked": {
-    "ESMA": "2027-01-01",
-    "EBA": "2027-01-01"
+    "ESMA": "2027-01-02",
+    "EBA": "2027-01-02"
   },
   "events": [
     {
